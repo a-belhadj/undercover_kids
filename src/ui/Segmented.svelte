@@ -26,6 +26,6 @@
   button { flex: 1 1 40%; padding: 12px 6px; border-radius: 16px; background: #fff; font-weight: 800; box-shadow: var(--lift); }
   button:disabled { opacity: 0.4; }
   .on { background: var(--ink); color: #fff; }
-  .scroll { overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; }
+  .scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; }
   .scroll button { flex: none; padding: 8px 14px; border-radius: 99px; white-space: nowrap; scroll-snap-align: center; }
 </style>

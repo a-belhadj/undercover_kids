@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from './Button.svelte'
+  import IconButton from './IconButton.svelte'
   import Overlay from './Overlay.svelte'
   import PlayerForm from './PlayerForm.svelte'
 
@@ -11,8 +12,14 @@
 
 {#if open}
   <Overlay native onclose={() => (open = false)}>
-    <p>Nouveau joueur</p>
+    <header>
+      <span>Nouveau joueur</span>
+      <IconButton round label="Fermer" onclick={() => (open = false)}>✕</IconButton>
+    </header>
     <PlayerForm {onadd} />
-    <Button variant="ink" small onclick={() => (open = false)}>✅ Terminé</Button>
   </Overlay>
 {/if}
+
+<style>
+  header { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+</style>
