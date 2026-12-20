@@ -59,6 +59,7 @@ export interface GameState {
 
 /** Hero avatar images are self-hosted in public/avatars (work offline, no third-party request) */
 export const AVATAR_BASE = `${import.meta.env.BASE_URL}avatars/`;
+export const PAIRS_BASE = `${import.meta.env.BASE_URL}pairs/`;
 
 export const AVATAR_HEROES = [
   'spiderman-head', 'batman', 'superman', 'iron-man',

@@ -1,4 +1,4 @@
-import { AVATAR_BASE } from '../types/game';
+import { AVATAR_BASE, PAIRS_BASE } from '../types/game';
 import type { EmojiPair } from '../types/game';
 
 export const CATEGORIES = [
@@ -241,34 +241,34 @@ export const emojiPairs: EmojiPair[] = [
 
   // ── Dessins animés ─────────────────────────────────────
   // Ressemblance : univers, duo, style ou trait commun
-  { id: 'ct1', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconmickey.png', undercover: 'https://www.disneyclips.com/goodies/images/icongoofy.png', civilLabel: 'Mickey', undercoverLabel: 'Dingo' },
-  { id: 'ct2', category: 'cartoons', civil: 'https://img.icons8.com/color/96/super-mario.png', undercover: 'https://img.icons8.com/color/96/luigi.png', civilLabel: 'Mario', undercoverLabel: 'Luigi' },
-  { id: 'ct6', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconelsa.png', undercover: 'https://www.disneyclips.com/goodies/images/iconanna2.png', civilLabel: 'Elsa', undercoverLabel: 'Anna' },
-  { id: 'ct7', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconolaf.png', undercover: 'https://www.disneyclips.com/goodies/images/iconsven.png', civilLabel: 'Olaf', undercoverLabel: 'Sven' },
-  { id: 'ct8', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconmickey.png', undercover: 'https://www.disneyclips.com/goodies/images/iconminnie.png', civilLabel: 'Mickey', undercoverLabel: 'Minnie' },
-  { id: 'ct9', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconmickey.png', undercover: 'https://www.disneyclips.com/goodies/images/icondonald.png', civilLabel: 'Mickey', undercoverLabel: 'Donald' },
-  { id: 'ct10', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/icondaisy.png', undercover: 'https://www.disneyclips.com/goodies/images/iconminnie.png', civilLabel: 'Daisy', undercoverLabel: 'Minnie' },
-  { id: 'ct11', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/icondaisy.png', undercover: 'https://www.disneyclips.com/goodies/images/icondonald.png', civilLabel: 'Daisy', undercoverLabel: 'Donald' },
-  { id: 'ct12', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconpluto.png', undercover: 'https://www.disneyclips.com/goodies/images/icongoofy.png', civilLabel: 'Pluto', undercoverLabel: 'Dingo' },
-  { id: 'ct13', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconelsa.png', undercover: 'https://www.disneyclips.com/goodies/images/iconanna2.png', civilLabel: 'Elsa', undercoverLabel: 'Anna' },
-  { id: 'ct14', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/Ariel_icon.png', undercover: 'https://www.disneyclips.com/goodies/images/Rapunzel_icon.png', civilLabel: 'Ariel', undercoverLabel: 'Raiponce' },
-  { id: 'ct15', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconbelle.png', undercover: 'https://www.disneyclips.com/goodies/images/Cinderella_icon.png', civilLabel: 'Belle', undercoverLabel: 'Cendrillon' },
-  { id: 'ct16', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconjasmine.png', undercover: 'https://www.disneyclips.com/goodies/images/iconmulan.png', civilLabel: 'Jasmine', undercoverLabel: 'Mulan' },
-  { id: 'ct17', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconpocahontas.png', undercover: 'https://www.disneyclips.com/goodies/images/iconmulan.png', civilLabel: 'Pocahontas', undercoverLabel: 'Mulan' },
-  { id: 'ct18', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/Aurora_icon.png', undercover: 'https://www.disneyclips.com/goodies/images/Cinderella_icon.png', civilLabel: 'Aurore', undercoverLabel: 'Cendrillon' },
-  { id: 'ct19', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/icontiana.png', undercover: 'https://www.disneyclips.com/goodies/images/iconjasmine.png', civilLabel: 'Tiana', undercoverLabel: 'Jasmine' },
-  { id: 'ct20', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconscar.png', undercover: 'https://www.disneyclips.com/goodies/images/iconsherekhan.png', civilLabel: 'Scar', undercoverLabel: 'Shere Khan' },
-  { id: 'ct21', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconjafar.png', undercover: 'https://www.disneyclips.com/goodies/images/iconhades.png', civilLabel: 'Jafar', undercoverLabel: 'Hadès' },
-  { id: 'ct22', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconursula.png', undercover: 'https://www.disneyclips.com/goodies/images/iconmaleficent.png', civilLabel: 'Ursula', undercoverLabel: 'Maléfique' },
-  { id: 'ct23', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconcruella.png', undercover: 'https://www.disneyclips.com/goodies/images/iconqueenhearts.png', civilLabel: 'Cruella', undercoverLabel: 'Reine de Cœur' },
-  { id: 'ct24', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconqueen.png', undercover: 'https://www.disneyclips.com/goodies/images/iconmaleficent.png', civilLabel: 'Reine Sorcière', undercoverLabel: 'Maléfique' },
-  { id: 'ct25', category: 'cartoons', civil: 'https://www.disneyclips.com/goodies/images/iconjafar.png', undercover: 'https://www.disneyclips.com/goodies/images/iconscar.png', civilLabel: 'Jafar', undercoverLabel: 'Scar' },
+  { id: 'ct1', category: 'cartoons', civil: `${PAIRS_BASE}iconmickey.png`, undercover: `${PAIRS_BASE}icongoofy.png`, civilLabel: 'Mickey', undercoverLabel: 'Dingo' },
+  { id: 'ct2', category: 'cartoons', civil: `${PAIRS_BASE}super-mario.png`, undercover: `${PAIRS_BASE}luigi.png`, civilLabel: 'Mario', undercoverLabel: 'Luigi' },
+  { id: 'ct6', category: 'cartoons', civil: `${PAIRS_BASE}iconelsa.png`, undercover: `${PAIRS_BASE}iconanna2.png`, civilLabel: 'Elsa', undercoverLabel: 'Anna' },
+  { id: 'ct7', category: 'cartoons', civil: `${PAIRS_BASE}iconolaf.png`, undercover: `${PAIRS_BASE}iconsven.png`, civilLabel: 'Olaf', undercoverLabel: 'Sven' },
+  { id: 'ct8', category: 'cartoons', civil: `${PAIRS_BASE}iconmickey.png`, undercover: `${PAIRS_BASE}iconminnie.png`, civilLabel: 'Mickey', undercoverLabel: 'Minnie' },
+  { id: 'ct9', category: 'cartoons', civil: `${PAIRS_BASE}iconmickey.png`, undercover: `${PAIRS_BASE}icondonald.png`, civilLabel: 'Mickey', undercoverLabel: 'Donald' },
+  { id: 'ct10', category: 'cartoons', civil: `${PAIRS_BASE}icondaisy.png`, undercover: `${PAIRS_BASE}iconminnie.png`, civilLabel: 'Daisy', undercoverLabel: 'Minnie' },
+  { id: 'ct11', category: 'cartoons', civil: `${PAIRS_BASE}icondaisy.png`, undercover: `${PAIRS_BASE}icondonald.png`, civilLabel: 'Daisy', undercoverLabel: 'Donald' },
+  { id: 'ct12', category: 'cartoons', civil: `${PAIRS_BASE}iconpluto.png`, undercover: `${PAIRS_BASE}icongoofy.png`, civilLabel: 'Pluto', undercoverLabel: 'Dingo' },
+  { id: 'ct13', category: 'cartoons', civil: `${PAIRS_BASE}iconelsa.png`, undercover: `${PAIRS_BASE}iconanna2.png`, civilLabel: 'Elsa', undercoverLabel: 'Anna' },
+  { id: 'ct14', category: 'cartoons', civil: `${PAIRS_BASE}Ariel_icon.png`, undercover: `${PAIRS_BASE}Rapunzel_icon.png`, civilLabel: 'Ariel', undercoverLabel: 'Raiponce' },
+  { id: 'ct15', category: 'cartoons', civil: `${PAIRS_BASE}iconbelle.png`, undercover: `${PAIRS_BASE}Cinderella_icon.png`, civilLabel: 'Belle', undercoverLabel: 'Cendrillon' },
+  { id: 'ct16', category: 'cartoons', civil: `${PAIRS_BASE}iconjasmine.png`, undercover: `${PAIRS_BASE}iconmulan.png`, civilLabel: 'Jasmine', undercoverLabel: 'Mulan' },
+  { id: 'ct17', category: 'cartoons', civil: `${PAIRS_BASE}iconpocahontas.png`, undercover: `${PAIRS_BASE}iconmulan.png`, civilLabel: 'Pocahontas', undercoverLabel: 'Mulan' },
+  { id: 'ct18', category: 'cartoons', civil: `${PAIRS_BASE}Aurora_icon.png`, undercover: `${PAIRS_BASE}Cinderella_icon.png`, civilLabel: 'Aurore', undercoverLabel: 'Cendrillon' },
+  { id: 'ct19', category: 'cartoons', civil: `${PAIRS_BASE}icontiana.png`, undercover: `${PAIRS_BASE}iconjasmine.png`, civilLabel: 'Tiana', undercoverLabel: 'Jasmine' },
+  { id: 'ct20', category: 'cartoons', civil: `${PAIRS_BASE}iconscar.png`, undercover: `${PAIRS_BASE}iconsherekhan.png`, civilLabel: 'Scar', undercoverLabel: 'Shere Khan' },
+  { id: 'ct21', category: 'cartoons', civil: `${PAIRS_BASE}iconjafar.png`, undercover: `${PAIRS_BASE}iconhades.png`, civilLabel: 'Jafar', undercoverLabel: 'Hadès' },
+  { id: 'ct22', category: 'cartoons', civil: `${PAIRS_BASE}iconursula.png`, undercover: `${PAIRS_BASE}iconmaleficent.png`, civilLabel: 'Ursula', undercoverLabel: 'Maléfique' },
+  { id: 'ct23', category: 'cartoons', civil: `${PAIRS_BASE}iconcruella.png`, undercover: `${PAIRS_BASE}iconqueenhearts.png`, civilLabel: 'Cruella', undercoverLabel: 'Reine de Cœur' },
+  { id: 'ct24', category: 'cartoons', civil: `${PAIRS_BASE}iconqueen.png`, undercover: `${PAIRS_BASE}iconmaleficent.png`, civilLabel: 'Reine Sorcière', undercoverLabel: 'Maléfique' },
+  { id: 'ct25', category: 'cartoons', civil: `${PAIRS_BASE}iconjafar.png`, undercover: `${PAIRS_BASE}iconscar.png`, civilLabel: 'Jafar', undercoverLabel: 'Scar' },
 
   // ── Marques de voitures ──────────────────────────────────────────
-  { id: 'cb1', category: 'carbrands', civil: 'https://icons.veryicon.com/png/o/brands/automobile-logo/bmw-mini-1.png', undercover: 'https://icons.veryicon.com/png/o/brands/automobile-logo/bmw-3.png', civilLabel: 'BMW Mini', undercoverLabel: 'BMW' },
-  { id: 'cb2', category: 'carbrands', civil: 'https://icons.veryicon.com/png/o/brands/automobile-logo/bmw-3.png', undercover: 'https://icons.veryicon.com/png/o/brands/automobile-logo/benz.png', civilLabel: 'BMW', undercoverLabel: 'Mercedes' },
-  { id: 'cb3', category: 'carbrands', civil: 'https://icons.veryicon.com/png/o/brands/automobile-logo/audi-1.png', undercover: 'https://icons.veryicon.com/png/o/brands/automobile-logo/benz.png', civilLabel: 'Audi', undercoverLabel: 'Mercedes' },
-  { id: 'cb4', category: 'carbrands', civil: 'https://icons.veryicon.com/png/o/brands/automobile-logo/honda.png', undercover: 'https://icons.veryicon.com/png/o/brands/automobile-logo/dongfeng-nissan.png', civilLabel: 'Honda', undercoverLabel: 'Nissan' },
-  { id: 'cb5', category: 'carbrands', civil: 'https://icons.veryicon.com/png/o/brands/automobile-logo/mazda.png', undercover: 'https://icons.veryicon.com/png/o/brands/automobile-logo/honda.png', civilLabel: 'Mazda', undercoverLabel: 'Honda' },
-  { id: 'cb6', category: 'carbrands', civil: 'https://icons.veryicon.com/png/o/brands/automobile-logo/audi-1.png', undercover: 'https://icons.veryicon.com/png/o/brands/automobile-logo/bmw-3.png', civilLabel: 'Audi', undercoverLabel: 'BMW' },
+  { id: 'cb1', category: 'carbrands', civil: `${PAIRS_BASE}bmw-mini-1.png`, undercover: `${PAIRS_BASE}bmw-3.png`, civilLabel: 'BMW Mini', undercoverLabel: 'BMW' },
+  { id: 'cb2', category: 'carbrands', civil: `${PAIRS_BASE}bmw-3.png`, undercover: `${PAIRS_BASE}benz.png`, civilLabel: 'BMW', undercoverLabel: 'Mercedes' },
+  { id: 'cb3', category: 'carbrands', civil: `${PAIRS_BASE}audi-1.png`, undercover: `${PAIRS_BASE}benz.png`, civilLabel: 'Audi', undercoverLabel: 'Mercedes' },
+  { id: 'cb4', category: 'carbrands', civil: `${PAIRS_BASE}honda.png`, undercover: `${PAIRS_BASE}dongfeng-nissan.png`, civilLabel: 'Honda', undercoverLabel: 'Nissan' },
+  { id: 'cb5', category: 'carbrands', civil: `${PAIRS_BASE}mazda.png`, undercover: `${PAIRS_BASE}honda.png`, civilLabel: 'Mazda', undercoverLabel: 'Honda' },
+  { id: 'cb6', category: 'carbrands', civil: `${PAIRS_BASE}audi-1.png`, undercover: `${PAIRS_BASE}bmw-3.png`, civilLabel: 'Audi', undercoverLabel: 'BMW' },
 ];

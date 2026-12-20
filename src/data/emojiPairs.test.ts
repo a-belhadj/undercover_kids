@@ -107,8 +107,15 @@ describe('emojiPairs', () => {
     const cartoonsPairs = emojiPairs.filter((p) => p.category === 'cartoons');
     expect(cartoonsPairs.length).toBeGreaterThan(0);
     for (const pair of cartoonsPairs) {
-      expect(pair.civil).toMatch(/^https?:\/\//);
-      expect(pair.undercover).toMatch(/^https?:\/\//);
+      expect(isImageUrl(pair.civil)).toBe(true);
+      expect(isImageUrl(pair.undercover)).toBe(true);
+    }
+  });
+
+  it('no pair depends on a remote image (offline PWA)', () => {
+    for (const pair of emojiPairs) {
+      expect(pair.civil).not.toMatch(/^https?:/);
+      expect(pair.undercover).not.toMatch(/^https?:/);
     }
   });
 });
