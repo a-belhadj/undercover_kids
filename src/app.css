@@ -1,0 +1,8 @@
+:root {
+  --bg: #fff6e5; --ink: #2b2350; --violet: #6c4cf1; --coral: #ff6b6b;
+  --mint: #2ec4b6; --sun: #ffc83d; --card: #fff; --muted: #8c84ad;
+  font-family: ui-rounded, 'Nunito', 'Baloo 2', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body, #app { height: 100%; }
+body { background: var(--bg); color: var(--ink); overscroll-behavior: none; user-select: none; }

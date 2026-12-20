@@ -1,4 +1,4 @@
-.PHONY: up build preview lint typecheck test check clean install
+.PHONY: up build preview lint typecheck test check trivy clean install
 
 # Dev server accessible sur le réseau local
 up:
@@ -26,6 +26,10 @@ check: lint typecheck test
 # Tests
 test:
 	npm run test
+
+# Scan vulnérabilités & secrets (comme la CI)
+trivy:
+	trivy fs --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs node_modules,dist .
 
 # Install des dépendances
 install:

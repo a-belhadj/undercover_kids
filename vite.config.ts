@@ -1,30 +1,18 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig(({ command }) => {
-  const isProd = command === 'build'
-  const base = isProd ? '/undercover_kids/' : '/'
+  const base = command === 'build' ? '/undercover_kids/' : '/'
 
   return {
     base,
-    test: {
-      globals: true,
-      environment: 'jsdom',
-      setupFiles: './src/test/setup.ts',
-      css: true,
-    },
-    server: {
-      host: true,   // expose on 0.0.0.0 (accessible via IP réseau local)
-      port: 5173,
-    },
-    preview: {
-      host: true,
-      port: 4173,
-    },
+    test: { environment: 'jsdom', include: ['src/**/*.test.ts'] },
+    server: { host: true, port: 5173 }, // accessible via l'IP réseau local
+    preview: { host: true, port: 4173 },
     plugins: [
-      react(),
+      svelte(),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg'],
@@ -32,34 +20,19 @@ export default defineConfig(({ command }) => {
           name: 'Undercover Kids',
           short_name: 'Undercover',
           description: 'Jeu Undercover adapté aux enfants avec des emojis',
-          theme_color: '#6C5CE7',
-          background_color: '#FFFFFF',
+          theme_color: '#6C4CF1',
+          background_color: '#FFF6E5',
           display: 'standalone',
           orientation: 'portrait',
           scope: base,
           start_url: base,
           icons: [
-            {
-              src: 'icon-192.png',
-              sizes: '192x192',
-              type: 'image/png',
-            },
-            {
-              src: 'icon-512.png',
-              sizes: '512x512',
-              type: 'image/png',
-            },
-            {
-              src: 'icon-512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any maskable',
-            },
+            { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+            { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
           ],
         },
-        workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png}'],
-        },
+        workbox: { globPatterns: ['**/*.{js,css,html,svg,png}'] },
       }),
     ],
   }
