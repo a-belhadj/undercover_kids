@@ -1,0 +1,94 @@
+import type { PairDisplayMode, PlayerGroup, RosterPlayer } from '../types/game'
+import { generateId } from '../lib/generateId'
+import { load, save } from '../lib/persist'
+
+export interface AntiCheat {
+  allowPeek: boolean
+  peekAlarm: boolean
+  allowShowAll: boolean
+  showAllAlarm: boolean
+}
+
+export interface Settings {
+  roster: RosterPlayer[]
+  groups: PlayerGroup[]
+  disabledPairIds: string[]
+  selectedCategories: string[]
+  undercoverEnabled: boolean
+  mrWhiteEnabled: boolean
+  randomSplit: boolean
+  easyMode: boolean
+  mrWhiteCannotStart: boolean
+  intrusCount: number
+  undercoverCount: number
+  mrWhiteCount: number
+  pairDisplayMode: PairDisplayMode
+  antiCheat: AntiCheat
+}
+
+const DEFAULTS: Settings = {
+  roster: [],
+  groups: [],
+  disabledPairIds: [],
+  selectedCategories: [],
+  undercoverEnabled: true,
+  mrWhiteEnabled: false,
+  randomSplit: false,
+  easyMode: false,
+  mrWhiteCannotStart: true,
+  intrusCount: 1,
+  undercoverCount: 1,
+  mrWhiteCount: 0,
+  pairDisplayMode: 'both',
+  antiCheat: { allowPeek: true, peekAlarm: true, allowShowAll: true, showAllAlarm: true },
+}
+
+export function loadSettings(): Settings {
+  const stored = load<Partial<Settings>>('settings', {})
+  return { ...DEFAULTS, ...stored, antiCheat: { ...DEFAULTS.antiCheat, ...stored.antiCheat } }
+}
+
+export const settings = $state<Settings>(loadSettings())
+
+// Sauvegarde automatique : toute modification de `settings` (y compris via bind:) est persistée.
+$effect.root(() => {
+  $effect(() => save('settings', $state.snapshot(settings)))
+})
+
+// ── Joueurs ──────────────────────────────────────────────────
+
+export function addPlayer(name: string, avatarEmoji: string, avatarColor: string): RosterPlayer {
+  const player = { id: generateId(), name: name.trim(), avatarEmoji, avatarColor }
+  settings.roster.push(player)
+  return player
+}
+
+export function removePlayer(id: string): void {
+  settings.roster = settings.roster.filter((p) => p.id !== id)
+  for (const g of settings.groups) g.playerIds = g.playerIds.filter((pid) => pid !== id)
+}
+
+// ── Groupes ──────────────────────────────────────────────────
+
+export function addGroup(name: string, playerIds: string[]): PlayerGroup {
+  const group = { id: generateId(), name: name.trim(), playerIds }
+  settings.groups.push(group)
+  return group
+}
+
+export function removeGroup(id: string): void {
+  settings.groups = settings.groups.filter((g) => g.id !== id)
+}
+
+// ── Paires et catégories ─────────────────────────────────────
+
+/** Active ou désactive un ensemble de paires (une paire, une catégorie, ou toutes). */
+export function setPairsEnabled(ids: string[], enabled: boolean): void {
+  const rest = settings.disabledPairIds.filter((id) => !ids.includes(id))
+  settings.disabledPairIds = enabled ? rest : [...rest, ...ids.filter((id, i) => ids.indexOf(id) === i)]
+}
+
+export function toggleCategory(id: string): void {
+  const cats = settings.selectedCategories
+  settings.selectedCategories = cats.includes(id) ? cats.filter((c) => c !== id) : [...cats, id]
+}

@@ -9,6 +9,7 @@ export default defineConfig(({ command }) => {
 
   return {
     base,
+    resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined, // runtime Svelte navigateur : $effect actif en test
     test: { environment: 'jsdom', include: ['src/**/*.test.ts'] },
     server: { host: true, port: 5173 }, // accessible via l'IP réseau local
     preview: { host: true, port: 4173 },
