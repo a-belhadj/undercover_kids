@@ -10,11 +10,19 @@
   import { CATEGORIES } from '../data/emojiPairs'
   import { startGame } from '../state/game.svelte'
   import { go } from '../state/nav.svelte'
-  import Stepper from '../ui/Stepper.svelte'
+  import TileChoice from '../ui/TileChoice.svelte'
   import Toggle from '../ui/Toggle.svelte'
-  import { addPlayer, fitIntrus, intrusMode, maxIntrus, setIntrusMode, setUndercoverCount, settings, toggleCategory, type IntrusMode } from '../state/settings.svelte'
+  import { addPlayer, chooseIntrus, fitIntrus, intrusChoice, intrusChoices, intrusMode, maxIntrus, settings, toggleCategory } from '../state/settings.svelte'
 
   const MIN_PLAYERS = 3
+  const TILES: Record<string, { icon: string; label: string }> = {
+    u1: { icon: '🥷', label: '1 Undercover' },
+    m1: { icon: '🎩', label: '1 Mr White' },
+    u2: { icon: '🥷🥷', label: '2 Undercover' },
+    m2: { icon: '🎩🎩', label: '2 Mr White' },
+    um: { icon: '🥷🎩', label: '1 de chaque' },
+    random: { icon: '🎲', label: 'Au hasard' },
+  }
   const modes = [
     { value: 'both', label: 'Image + mot' },
     { value: 'icon', label: 'Image' },
@@ -24,21 +32,12 @@
   let selected = $state<string[]>([])
   const add = (name: string, emoji: string, color: string) => selected.push(addPlayer(name, emoji, color).id)
   const people = $derived(settings.roster.filter((p) => selected.includes(p.id)))
-  const kinds = $derived([
-    { value: 'undercover', label: '🥷 Undercover' },
-    { value: 'mrwhite', label: '🎩 Mr White' },
-    { value: 'random', label: '🎲 Au hasard' },
-    { value: 'custom', label: '⚖️ Je choisis', disabled: settings.intrusCount < 2 },
-  ])
   const seats = $derived(Math.max(people.length, MIN_PLAYERS))
+  const tiles = $derived(intrusChoices(seats).map((id) => ({ value: id, ...TILES[id] })))
   const limit = $derived(
     people.length < MIN_PLAYERS
       ? `Choisis d'abord au moins ${MIN_PLAYERS} joueurs.`
       : `Avec ${people.length} joueurs, ${maxIntrus(seats)} intrus au maximum : les civils doivent rester plus nombreux. Plus de joueurs, plus d'intrus possibles.`,
-  )
-  const kind = $derived(intrusMode())
-  const recap = $derived(
-    { undercover: `${settings.intrusCount} Undercover`, mrwhite: `${settings.intrusCount} Mr White`, random: 'répartition tirée au sort', custom: `${settings.undercoverCount} Undercover · ${settings.mrWhiteCount} Mr White` }[kind],
   )
   $effect(() => fitIntrus(Math.max(people.length, MIN_PLAYERS)))
 </script>
@@ -53,19 +52,12 @@
   </Section>
 
   <Section title="Les intrus" help="Les intrus ont une autre carte que les civils. Les autres joueurs doivent les démasquer.">
-    <Stepper label="Combien d'intrus ?" help={limit} min={1} max={maxIntrus(seats)} bind:value={settings.intrusCount} />
-    <Segmented label="Quels intrus ?" options={kinds} bind:value={() => kind, (v) => setIntrusMode(v as IntrusMode)} />
-    {#if kind === 'undercover'}<Help>🥷 Un Undercover reçoit une carte presque pareille, sans le savoir.</Help>{/if}
-    {#if kind === 'mrwhite'}<Help>🎩 Mr White ne reçoit aucune carte : il doit deviner en écoutant.</Help>{/if}
-    {#if kind === 'random'}<Help>Le jeu tire au sort combien d'Undercover et de Mr White.</Help>{/if}
-    {#if kind === 'custom'}
-      <Stepper label="🥷 Undercover" min={0} max={settings.intrusCount} bind:value={() => settings.undercoverCount, setUndercoverCount} />
-      <Help>🎩 Mr White : {settings.mrWhiteCount}</Help>
-    {/if}
-    {#if kind !== 'undercover'}
+    <TileChoice label="Quels intrus ?" options={tiles} bind:value={() => intrusChoice(), chooseIntrus} />
+    <Help>{limit}</Help>
+    <Help>🥷 Undercover : une carte presque pareille, sans le savoir. 🎩 Mr White : aucune carte, il devine en écoutant.</Help>
+    {#if intrusMode() !== 'undercover'}
       <Toggle label="Mr White ne commence jamais" help="Sinon il serait vite repéré." bind:checked={settings.mrWhiteCannotStart} />
     {/if}
-    <Help><b>{people.length} joueurs · {settings.intrusCount} intrus</b> : {recap}</Help>
   </Section>
 
   <Section title="Les cartes" help="Ce que les joueurs voient sur leur carte : l'image, le mot, ou les deux.">

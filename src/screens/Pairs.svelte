@@ -73,5 +73,5 @@
 
 <style>
   .track { flex: 1; min-height: 0; margin-inline: -20px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .pane { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .pane { overscroll-behavior-x: auto; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 12px; }
 </style>

@@ -131,3 +131,29 @@ export function setUndercoverCount(undercover: number): void {
   settings.undercoverCount = Math.max(0, Math.min(undercover, settings.intrusCount))
   settings.mrWhiteCount = settings.intrusCount - settings.undercoverCount
 }
+
+/** Les répartitions proposées : id → [Undercover, Mr White], `random` = 1 intrus tiré au sort. */
+const CHOICES: Record<string, [number, number]> = { u1: [1, 0], m1: [0, 1], u2: [2, 0], m2: [0, 2], um: [1, 1], random: [1, 0] }
+
+/** Les ids proposés pour `playerCount` joueurs (un seul intrus max : pas de choix à 2). */
+export const intrusChoices = (playerCount: number): string[] =>
+  Object.keys(CHOICES).filter((id) => id === 'random' || CHOICES[id][0] + CHOICES[id][1] <= maxIntrus(playerCount))
+
+/** Id de la répartition en cours, ou '' si elle ne correspond à aucune tuile. */
+export function intrusChoice(): string {
+  const mode = intrusMode()
+  if (mode === 'random') return 'random'
+  if (mode === 'undercover') return `u${settings.intrusCount}`
+  if (mode === 'mrwhite') return `m${settings.intrusCount}`
+  return settings.undercoverCount === 1 && settings.mrWhiteCount === 1 ? 'um' : ''
+}
+
+export function chooseIntrus(id: string): void {
+  const [u, m] = CHOICES[id]
+  settings.undercoverEnabled = id === 'random' || u > 0
+  settings.mrWhiteEnabled = id === 'random' || m > 0
+  settings.randomSplit = id === 'random'
+  settings.intrusCount = u + m
+  settings.undercoverCount = u
+  settings.mrWhiteCount = m
+}

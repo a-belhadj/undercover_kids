@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { flushSync } from 'svelte'
 import {
-  addGroup, addPlayer, fitIntrus, intrusMode, loadSettings, removePlayer, setPairsEnabled, setIntrusMode, setUndercoverCount, settings, toggleCategory,
+  addGroup, addPlayer, chooseIntrus, fitIntrus, intrusChoice, intrusChoices, intrusMode, loadSettings, removePlayer, setPairsEnabled, setIntrusMode, setUndercoverCount, settings, toggleCategory,
 } from './settings.svelte'
 
 beforeEach(() => {
@@ -84,5 +84,18 @@ describe('intrus', () => {
     settings.intrusCount = 1
     fitIntrus(3)
     expect(intrusMode()).toBe('mrwhite')
+  })
+
+  it('propose des tuiles selon le nombre de joueurs et les applique', () => {
+    expect(intrusChoices(3)).toEqual(['u1', 'm1', 'random'])
+    expect(intrusChoices(5)).toEqual(['u1', 'm1', 'u2', 'm2', 'um', 'random'])
+    chooseIntrus('um')
+    expect(intrusChoice()).toBe('um')
+    chooseIntrus('m2')
+    expect(intrusChoice()).toBe('m2')
+    chooseIntrus('random')
+    expect(intrusChoice()).toBe('random')
+    chooseIntrus('u1')
+    expect(intrusChoice()).toBe('u1')
   })
 })
