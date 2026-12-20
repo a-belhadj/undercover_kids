@@ -23,17 +23,23 @@
 
   let selected = $state<string[]>([])
   const add = (name: string, emoji: string, color: string) => selected.push(addPlayer(name, emoji, color).id)
+  const people = $derived(settings.roster.filter((p) => selected.includes(p.id)))
   const kinds = $derived([
     { value: 'undercover', label: '🥷 Undercover' },
     { value: 'mrwhite', label: '🎩 Mr White' },
     { value: 'random', label: '🎲 Au hasard' },
     { value: 'custom', label: '⚖️ Je choisis', disabled: settings.intrusCount < 2 },
   ])
+  const seats = $derived(Math.max(people.length, MIN_PLAYERS))
+  const limit = $derived(
+    people.length < MIN_PLAYERS
+      ? `Choisis d'abord au moins ${MIN_PLAYERS} joueurs.`
+      : `Avec ${people.length} joueurs, ${maxIntrus(seats)} intrus au maximum : les civils doivent rester plus nombreux. Plus de joueurs, plus d'intrus possibles.`,
+  )
   const kind = $derived(intrusMode())
   const recap = $derived(
     { undercover: `${settings.intrusCount} Undercover`, mrwhite: `${settings.intrusCount} Mr White`, random: 'répartition tirée au sort', custom: `${settings.undercoverCount} Undercover · ${settings.mrWhiteCount} Mr White` }[kind],
   )
-  const people = $derived(settings.roster.filter((p) => selected.includes(p.id)))
   $effect(() => fitIntrus(Math.max(people.length, MIN_PLAYERS)))
 </script>
 
@@ -47,7 +53,7 @@
   </Section>
 
   <Section title="Les intrus" help="Les intrus ont une autre carte que les civils. Les autres joueurs doivent les démasquer.">
-    <Stepper label="Combien d'intrus ?" min={1} max={maxIntrus(Math.max(people.length, MIN_PLAYERS))} bind:value={settings.intrusCount} />
+    <Stepper label="Combien d'intrus ?" help={limit} min={1} max={maxIntrus(seats)} bind:value={settings.intrusCount} />
     <Segmented label="Quels intrus ?" options={kinds} bind:value={() => kind, (v) => setIntrusMode(v as IntrusMode)} />
     {#if kind === 'undercover'}<Help>🥷 Un Undercover reçoit une carte presque pareille, sans le savoir.</Help>{/if}
     {#if kind === 'mrwhite'}<Help>🎩 Mr White ne reçoit aucune carte : il doit deviner en écoutant.</Help>{/if}
