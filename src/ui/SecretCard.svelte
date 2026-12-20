@@ -22,7 +22,8 @@
 
   const inZone = (e: PointerEvent) => {
     const r = zone.getBoundingClientRect()
-    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+    const m = 16 // marge de tolérance autour de la zone, pour les gros doigts
+    return e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m
   }
   const down = (e: PointerEvent) => {
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
@@ -57,7 +58,7 @@
 </button>
 
 <button bind:this={zone} class={['zone', { over }]} disabled={!seen} onclick={onconfirm}>
-  {held ? '👇 Glisse ici pour cacher' : "✅ J'ai vu"}
+  {#if over}✅ Relâche !{:else if held}<span class="arrow">👇</span> Glisse ici quand tu as vu{:else if seen}✅ J'ai vu{:else}Puis glisse ici{/if}
 </button>
 
 <style>
@@ -66,5 +67,9 @@
   .hint { font-size: 72px; }
   .zone { width: 100%; flex: none; padding: 16px; border-radius: 24px; background: var(--mint); color: #fff; font-size: 22px; font-weight: 900; box-shadow: 0 6px 0 var(--ink); user-select: none; }
   .zone:disabled { background: var(--track); box-shadow: none; opacity: 0.6; }
+  .held ~ .zone:not(.over) { animation: pulse 0.9s ease-in-out infinite; }
+  .arrow { display: inline-block; animation: bob 0.6s ease-in-out infinite alternate; }
+  @keyframes pulse { 50% { transform: scale(1.03); } }
+  @keyframes bob { to { transform: translateY(5px); } }
   .over { transform: scale(1.06); background: var(--ink); }
 </style>
