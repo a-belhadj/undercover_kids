@@ -15,7 +15,7 @@
 
 <Centered>
   <Logo />
-  <Button onclick={() => {}} disabled>▶ Jouer</Button>
+  <Button onclick={() => go('setup')}>▶ Jouer</Button>
   <Grid>
     {#each tiles as t (t.screen)}
       <Card as="button" tile onclick={() => go(t.screen)}><span class="emoji">{t.emoji}</span>{t.label}</Card>

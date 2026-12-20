@@ -1,5 +1,10 @@
 <script lang="ts">
   import { nav } from './state/nav.svelte'
+  import { game } from './state/game.svelte'
+  import Setup from './screens/Setup.svelte'
+  import Reveal from './screens/Reveal.svelte'
+  import Discussion from './screens/Discussion.svelte'
+  import Result from './screens/Result.svelte'
   import Home from './screens/Home.svelte'
   import Group from './screens/Group.svelte'
   import Groups from './screens/Groups.svelte'
@@ -7,7 +12,11 @@
   import Rules from './screens/Rules.svelte'
 </script>
 
-{#if nav.screen === 'groups'}<Groups />
+{#if game.phase === 'reveal'}<Reveal />
+{:else if game.phase === 'discussion'}<Discussion />
+{:else if game.phase === 'result'}<Result />
+{:else if nav.screen === 'setup'}<Setup />
+{:else if nav.screen === 'groups'}<Groups />
 {:else if nav.screen === 'group'}<Group />
 {:else if nav.screen === 'pairs'}<Pairs />
 {:else if nav.screen === 'rules'}<Rules />

@@ -43,7 +43,6 @@ export const emojiPairs: EmojiPair[] = [
   { id: 'a20', category: 'animals', civil: '🐑', undercover: '🐐', civilLabel: 'Mouton', undercoverLabel: 'Chèvre' },
   { id: 'a21', category: 'animals', civil: '🐬', undercover: '🦈', civilLabel: 'Dauphin', undercoverLabel: 'Requin' },
   { id: 'a22', category: 'animals', civil: '🦫', undercover: '🐀', civilLabel: 'Castor', undercoverLabel: 'Rat' },
-  { id: 'a23', category: 'animals', civil: '🐀', undercover: '🐁', civilLabel: 'Rat', undercoverLabel: 'Souris' },
   { id: 'a24', category: 'animals', civil: '🦫', undercover: '🦦', civilLabel: 'Castor', undercoverLabel: 'Loutre' },
 
   // ── Fruits & Légumes ─────────────────────────────────

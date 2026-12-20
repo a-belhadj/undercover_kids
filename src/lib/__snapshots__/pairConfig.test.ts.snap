@@ -24,7 +24,6 @@ exports[`pair order > keeps the order of pair ids stable 1`] = `
   "a20",
   "a21",
   "a22",
-  "a23",
   "a24",
   "f1",
   "f2",

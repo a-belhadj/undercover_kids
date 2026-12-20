@@ -1,17 +1,10 @@
 <script lang="ts">
   import Page from '../ui/Page.svelte'
-  import Help from '../ui/Help.svelte'
   import Section from '../ui/Section.svelte'
-  import Segmented from '../ui/Segmented.svelte'
   import Stepper from '../ui/Stepper.svelte'
   import Toggle from '../ui/Toggle.svelte'
   import { settings } from '../state/settings.svelte'
 
-  const modes = [
-    { value: 'both', label: 'Image + mot' },
-    { value: 'icon', label: 'Image' },
-    { value: 'text', label: 'Mot' },
-  ]
   const manualSplit = $derived(settings.undercoverEnabled && settings.mrWhiteEnabled && !settings.randomSplit)
 </script>
 
@@ -32,8 +25,6 @@
 
   <Section title="Jeu">
     <Toggle label="Mode facile (affiche le rôle)" help="Chaque carte indique aussi le rôle du joueur." bind:checked={settings.easyMode} />
-    <Help>Ce que les joueurs voient sur leur carte : l'image, le mot, ou les deux.</Help>
-    <Segmented label="Affichage des cartes" options={modes} bind:value={settings.pairDisplayMode} />
   </Section>
 
   <Section title="Anti-triche">

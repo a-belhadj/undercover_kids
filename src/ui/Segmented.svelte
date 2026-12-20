@@ -19,6 +19,6 @@
   .seg { display: flex; gap: 8px; flex: none; }
   button { flex: 1; padding: 12px 6px; border-radius: 16px; background: #fff; font-weight: 800; box-shadow: var(--lift); }
   .on { background: var(--ink); color: #fff; }
-  .scroll { overflow-x: auto; padding-bottom: 6px; }
-  .scroll button { flex: none; padding: 8px 14px; border-radius: 99px; white-space: nowrap; }
+  .scroll { overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; }
+  .scroll button { flex: none; padding: 8px 14px; border-radius: 99px; white-space: nowrap; scroll-snap-align: center; }
 </style>

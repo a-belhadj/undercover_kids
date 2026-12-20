@@ -95,3 +95,13 @@ export function eliminate(index: number): void {
     game.phase = 'result'
   }
 }
+
+// ── Journal anti-triche ──────────────────────────────────────
+
+export function logPeek(index: number): void {
+  game.cheatLog.peekCounts[index] = (game.cheatLog.peekCounts[index] ?? 0) + 1
+}
+
+export function logShowAll(): void {
+  game.cheatLog.showAllCount++
+}
