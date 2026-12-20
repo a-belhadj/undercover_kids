@@ -53,6 +53,7 @@ describe('settings', () => {
 
 describe('intrus', () => {
   it('traduit le mode en réglages et inversement', () => {
+    settings.intrusCount = 2
     for (const mode of ['undercover', 'mrwhite', 'random', 'custom'] as const) {
       setIntrusMode(mode)
       expect(intrusMode()).toBe(mode)
@@ -74,5 +75,14 @@ describe('intrus', () => {
     expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([2, 1])
     setUndercoverCount(9)
     expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([3, 0])
+  })
+
+  it('repasse en mode simple quand il ne reste qu’un intrus à répartir', () => {
+    settings.intrusCount = 2
+    setIntrusMode('custom')
+    setUndercoverCount(0)
+    settings.intrusCount = 1
+    fitIntrus(3)
+    expect(intrusMode()).toBe('mrwhite')
   })
 })

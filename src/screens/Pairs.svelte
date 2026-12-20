@@ -2,6 +2,7 @@
   import Help from '../ui/Help.svelte'
   import IconButton from '../ui/IconButton.svelte'
   import Overlay from '../ui/Overlay.svelte'
+  import ShareIcon from '../ui/ShareIcon.svelte'
   import Page from '../ui/Page.svelte'
   import PairRow from '../ui/PairRow.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -45,7 +46,7 @@
 
 <Page title="Paires">
   {#snippet extra()}{emojiPairs.length - disabled.size}/{emojiPairs.length}
-    <IconButton label="Partager" onclick={() => (sharing = true)}>🔗</IconButton>
+    <IconButton label="Partager" onclick={() => (sharing = true)}><ShareIcon /></IconButton>
   {/snippet}
 
   <Segmented scroll label="Catégorie" bind:value={category} options={byCategory.map((c) => ({ value: c.id, label: `${c.icon} ${c.label} ${c.on}/${c.pairs.length}` }))} />

@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from './Button.svelte'
+  import ShareIcon from './ShareIcon.svelte'
   import TextField from './TextField.svelte'
 
   interface Props {
@@ -30,10 +31,7 @@
 </script>
 
 <Button small variant="ink" onclick={share}>
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
-    <path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" />
-  </svg>
+  <ShareIcon label />
   Partager
 </Button>
 <TextField bind:value={code} label="Code de configuration" placeholder="Coller un code" />
@@ -41,6 +39,5 @@
 {#if message}<p role="status">{message}</p>{/if}
 
 <style>
-  svg { vertical-align: -4px; margin-right: 6px; }
   p { color: var(--violet); font-weight: 800; }
 </style>

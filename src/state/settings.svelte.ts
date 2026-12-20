@@ -122,6 +122,8 @@ export const maxIntrus = (playerCount: number): number => Math.max(1, Math.floor
 /** Ramène le nombre d'intrus et leur répartition à des valeurs valides pour `playerCount` joueurs. */
 export function fitIntrus(playerCount: number): void {
   Object.assign(settings, clampIntrusCounts(playerCount, settings))
+  // Un seul intrus : rien à répartir, on retombe sur un mode simple.
+  if (intrusMode() === 'custom' && settings.intrusCount < 2) setIntrusMode(settings.undercoverCount > 0 ? 'undercover' : 'mrwhite')
 }
 
 /** Répartition manuelle : `undercover` Undercover, le reste de Mr White. */
