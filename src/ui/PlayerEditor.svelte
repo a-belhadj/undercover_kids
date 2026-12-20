@@ -12,7 +12,6 @@
   }
 </script>
 
-<Overlay native {onclose}>
-  <p>Modifier {person.name}</p>
+<Overlay native title="Modifier {person.name}" {onclose}>
   <PlayerForm initial={{ name: person.name, emoji: person.avatarEmoji, color: person.avatarColor }} submitLabel="✅ Enregistrer" onadd={save} />
 </Overlay>
