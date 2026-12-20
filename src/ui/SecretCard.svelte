@@ -48,7 +48,7 @@
   oncontextmenu={(e) => e.preventDefault()}
 >
   {#if held}
-    <CardFace emoji={player.emoji} label={player.emojiLabel} {mode} size={120} />
+    <CardFace emoji={player.emoji} label={player.emojiLabel} {mode} size={96} />
     {#if easy}<RoleTag role={player.role} />{/if}
   {:else}
     <span class="hint">👆</span>
@@ -61,10 +61,10 @@
 </button>
 
 <style>
-  .card { width: 100%; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 32px; background: var(--violet); color: #fff; font-size: 24px; box-shadow: 0 8px 0 var(--violet-deep); touch-action: none; user-select: none; -webkit-touch-callout: none; }
+  .card { width: 100%; flex: 1 1 0; min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 32px; background: var(--violet); color: #fff; font-size: 24px; box-shadow: 0 8px 0 var(--violet-deep); touch-action: none; user-select: none; -webkit-touch-callout: none; }
   .held { background: #fff; color: var(--ink); box-shadow: 0 8px 0 var(--edge); }
   .hint { font-size: 72px; }
-  .zone { width: 100%; padding: 18px; border-radius: 24px; background: var(--mint); color: #fff; font-size: 22px; font-weight: 900; box-shadow: 0 6px 0 var(--ink); user-select: none; }
+  .zone { width: 100%; flex: none; padding: 16px; border-radius: 24px; background: var(--mint); color: #fff; font-size: 22px; font-weight: 900; box-shadow: 0 6px 0 var(--ink); user-select: none; }
   .zone:disabled { background: var(--track); box-shadow: none; opacity: 0.6; }
   .over { transform: scale(1.06); background: var(--ink); }
 </style>

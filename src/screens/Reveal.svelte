@@ -34,7 +34,7 @@
   <Queue players={game.players} done={game.revealedPlayers} current={game.currentPlayerIndex} onpick={jump} />
   <div class="who">
     <Help>Passe le téléphone à</Help>
-    <Avatar emoji={player.avatarEmoji} color={player.avatarColor} size={96} />
+    <Avatar emoji={player.avatarEmoji} color={player.avatarColor} size={72} />
     <h2>{player.name}</h2>
   </div>
   {#if ready}
@@ -55,6 +55,6 @@
 {/if}
 
 <style>
-  .who { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  h2 { font-size: 30px; font-weight: 900; }
+  .who { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  h2 { font-size: 26px; font-weight: 900; }
 </style>
