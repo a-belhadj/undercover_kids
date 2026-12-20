@@ -82,8 +82,7 @@
     <Avatar emoji={peekPlayer.avatarEmoji} color={peekPlayer.avatarColor} size={96} />
     <h2>{peekPlayer.name}</h2>
     {#if peek.revealed}
-      <SecretCard player={peekPlayer} mode={settings.pairDisplayMode} easy={settings.easyMode} />
-      <Button onclick={() => (peek = null)}>✅ J'ai vu !</Button>
+      <SecretCard player={peekPlayer} mode={settings.pairDisplayMode} easy={settings.easyMode} onconfirm={() => (peek = null)} />
     {:else}
       <p>Retourne le téléphone vers toi</p>
       <span class="big">👀</span>

@@ -12,18 +12,19 @@
 
   const player = $derived(game.players[game.currentPlayerIndex])
   let seen = $state(false)
+  let ready = $state(false)
   let changing = $state(false)
 
-  const next = () => {
-    seen = false
+  const confirm = () => {
+    seen = ready = false
     markRevealed(game.currentPlayerIndex)
   }
   const jump = (i: number) => {
-    seen = false
+    seen = ready = false
     jumpToPlayer(i)
   }
   const changePair = () => {
-    seen = false
+    seen = ready = false
     changing = false
     disableCurrentPairAndReplay(game.currentPlayerIndex)
   }
@@ -36,12 +37,16 @@
     <Avatar emoji={player.avatarEmoji} color={player.avatarColor} size={96} />
     <h2>{player.name}</h2>
   </div>
-  {#key game.currentPlayerIndex}
-    <SecretCard {player} mode={settings.pairDisplayMode} easy={settings.easyMode} onseen={() => (seen = true)} />
-  {/key}
-  <Button onclick={next} disabled={!seen}>✅ J'ai vu, au suivant</Button>
-  {#if seen && player.role !== 'mrwhite'}
-    <IconButton label="Changer la paire" onclick={() => (changing = true)}>🚫 Changer la paire</IconButton>
+  {#if ready}
+    {#key game.currentPlayerIndex}
+      <SecretCard {player} mode={settings.pairDisplayMode} easy={settings.easyMode} onconfirm={confirm} onseen={() => (seen = true)} />
+    {/key}
+    {#if seen && player.role !== 'mrwhite'}
+      <IconButton label="Changer la paire" onclick={() => (changing = true)}>🚫 Changer la paire</IconButton>
+    {/if}
+  {:else}
+    <Help>Appuie sur OK quand tu as le téléphone. Les autres ne regardent pas !</Help>
+    <Button onclick={() => (ready = true)}>OK</Button>
   {/if}
 </GameLayout>
 

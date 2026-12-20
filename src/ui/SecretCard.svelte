@@ -8,28 +8,43 @@
     mode: PairDisplayMode
     /** Mode facile : affiche aussi le rôle. */
     easy: boolean
-    /** Appelé quand la carte est vue (première pression). */
+    /** Carte vue : le doigt a glissé sur « J'ai vu » (ou appui sur ce bouton après avoir vu). */
+    onconfirm: () => void
+    /** Appelé dès que la carte est montrée. */
     onseen?: () => void
   }
-  let { player, mode, easy, onseen }: Props = $props()
+  let { player, mode, easy, onconfirm, onseen }: Props = $props()
 
   let held = $state(false)
-  const show = () => {
+  let over = $state(false)
+  let seen = $state(false)
+  let zone: HTMLElement
+
+  const inZone = (e: PointerEvent) => {
+    const r = zone.getBoundingClientRect()
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+  }
+  const down = (e: PointerEvent) => {
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
     held = true
+    seen = true
     onseen?.()
   }
-  const hide = () => (held = false)
+  const move = (e: PointerEvent) => held && (over = inZone(e))
+  const up = (e: PointerEvent) => {
+    const drop = held && inZone(e)
+    held = over = false
+    if (drop) onconfirm()
+  }
 </script>
 
 <button
   class={['card', { held }]}
   aria-label="Maintiens pour voir ta carte"
-  onpointerdown={show}
-  onpointerup={hide}
-  onpointercancel={hide}
-  onpointerleave={hide}
-  onkeydown={(e) => (e.key === ' ' || e.key === 'Enter') && show()}
-  onkeyup={hide}
+  onpointerdown={down}
+  onpointermove={move}
+  onpointerup={up}
+  onpointercancel={() => (held = over = false)}
   oncontextmenu={(e) => e.preventDefault()}
 >
   {#if held}
@@ -41,8 +56,15 @@
   {/if}
 </button>
 
+<button bind:this={zone} class={['zone', { over }]} disabled={!seen} onclick={onconfirm}>
+  {held ? '👇 Glisse ici pour cacher' : "✅ J'ai vu"}
+</button>
+
 <style>
-  .card { width: 100%; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 32px; background: var(--violet); color: #fff; font-size: 24px; box-shadow: 0 8px 0 var(--violet-deep); touch-action: none; user-select: none; -webkit-touch-callout: none; }
+  .card { width: 100%; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 32px; background: var(--violet); color: #fff; font-size: 24px; box-shadow: 0 8px 0 var(--violet-deep); touch-action: none; user-select: none; -webkit-touch-callout: none; }
   .held { background: #fff; color: var(--ink); box-shadow: 0 8px 0 var(--edge); }
   .hint { font-size: 72px; }
+  .zone { width: 100%; padding: 18px; border-radius: 24px; background: var(--mint); color: #fff; font-size: 22px; font-weight: 900; box-shadow: 0 6px 0 var(--ink); user-select: none; }
+  .zone:disabled { background: var(--track); box-shadow: none; opacity: 0.6; }
+  .over { transform: scale(1.06); background: var(--ink); }
 </style>
