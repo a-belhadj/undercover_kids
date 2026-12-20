@@ -31,7 +31,7 @@ describe('pickPair', () => {
   });
 
   it('falls back to all pairs when the selected category has no pair', () => {
-    const pair = pickPair(['custom'], [], []);
+    const pair = pickPair(['unknown'], []);
     expect(pair).toBeDefined();
     expect(emojiPairs).toContainEqual(pair);
   });

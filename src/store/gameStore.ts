@@ -1,8 +1,8 @@
 import { create } from 'zustand';
-import type { GameState, GamePhase, PairDisplayMode, Player, CheatLog, EmojiPair } from '../types/game';
+import type { GameState, GamePhase, PairDisplayMode, Player, CheatLog } from '../types/game';
 import { pickPair, createPlayers, buildSpeakingOrder, checkGameOver } from '../logic/gameEngine';
 import { computeFinalCounts } from '../logic/roles';
-import { savePlayerProfiles, loadUndercoverCount, saveUndercoverCount, loadMrWhiteCount, saveMrWhiteCount, loadDisabledPairs, saveDisabledPairs, loadEasyMode, saveEasyMode, loadSelectedCategories, saveSelectedCategories, loadMrWhiteCannotStart, saveMrWhiteCannotStart, loadAntiCheat, saveAntiCheat, loadIntrusCount, saveIntrusCount, loadUndercoverEnabled, saveUndercoverEnabled, loadMrWhiteEnabled, saveMrWhiteEnabled, loadRandomSplit, saveRandomSplit, loadPairDisplayMode, savePairDisplayMode, loadCustomPairs, saveCustomPairs } from '../lib/storage';
+import { savePlayerProfiles, loadUndercoverCount, saveUndercoverCount, loadMrWhiteCount, saveMrWhiteCount, loadDisabledPairs, saveDisabledPairs, loadEasyMode, saveEasyMode, loadSelectedCategories, saveSelectedCategories, loadMrWhiteCannotStart, saveMrWhiteCannotStart, loadAntiCheat, saveAntiCheat, loadIntrusCount, saveIntrusCount, loadUndercoverEnabled, saveUndercoverEnabled, loadMrWhiteEnabled, saveMrWhiteEnabled, loadRandomSplit, saveRandomSplit, loadPairDisplayMode, savePairDisplayMode } from '../lib/storage';
 import type { AntiCheatSettings } from '../lib/storage';
 
 interface GameActions {
@@ -10,11 +10,6 @@ interface GameActions {
   setPhase: (phase: GamePhase) => void;
   goHome: () => void;
 
-  // Custom pairs
-  customPairs: EmojiPair[];
-  addCustomPair: (pair: EmojiPair) => void;
-  removeCustomPair: (id: string) => void;
-  updateCustomPair: (pair: EmojiPair) => void;
   toggleDisabledPair: (id: string) => void;
   setDisabledPairs: (ids: string[]) => void;
   disabledPairIds: string[];
@@ -63,13 +58,13 @@ function extractPlayerProps(players: Player[]) {
 
 /** Build the state of a fresh round (new pair, roles, speaking order) for the given players */
 function dealGame(
-  state: GameState & { customPairs: EmojiPair[]; disabledPairIds: string[] },
+  state: GameState & { disabledPairIds: string[] },
   names: string[],
   emojis: string[],
   colors: string[],
 ) {
   const { finalUC, finalMW } = computeFinalCounts(state);
-  const pair = pickPair(state.selectedCategories, state.disabledPairIds, state.customPairs);
+  const pair = pickPair(state.selectedCategories, state.disabledPairIds);
   const players = createPlayers(names, emojis, colors, pair, finalUC, finalMW);
   return {
     phase: 'reveal' as const,
@@ -107,26 +102,7 @@ const initialState: GameState = {
 export const useGameStore = create<GameState & GameActions>((set, get) => ({
   ...initialState,
 
-  customPairs: loadCustomPairs(),
   disabledPairIds: loadDisabledPairs(),
-
-  addCustomPair: (pair) => {
-    const pairs = [...get().customPairs, pair];
-    saveCustomPairs(pairs);
-    set({ customPairs: pairs });
-  },
-
-  removeCustomPair: (id) => {
-    const pairs = get().customPairs.filter((p) => p.id !== id);
-    saveCustomPairs(pairs);
-    set({ customPairs: pairs });
-  },
-
-  updateCustomPair: (pair) => {
-    const pairs = get().customPairs.map((p) => p.id === pair.id ? pair : p);
-    saveCustomPairs(pairs);
-    set({ customPairs: pairs });
-  },
 
   setDisabledPairs: (ids) => {
     saveDisabledPairs(ids);

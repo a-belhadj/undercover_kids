@@ -82,9 +82,7 @@ export default function PairBrowser({ onClose, embedded }: PairBrowserProps) {
       setImportSuccess(false);
       return;
     }
-    // The code only covers built-in pairs: keep the disabled state of custom ones
-    const builtinIds = new Set(emojiPairs.map((p) => p.id));
-    setDisabledPairs([...result, ...disabledPairIds.filter((id) => !builtinIds.has(id))]);
+    setDisabledPairs([...result]);
     setImportError(null);
     setImportSuccess(true);
     setShareCode(null);

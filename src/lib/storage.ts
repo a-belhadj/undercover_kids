@@ -21,7 +21,7 @@ const PAIR_DISPLAY_MODE_KEY = 'undercover-kids-pair-display-mode';
 const ANTI_CHEAT_KEY = 'undercover-kids-anti-cheat';
 
 import { AVATAR_BASE, AVATAR_HEROES } from '../types/game';
-import type { RosterPlayer, PlayerGroup, PairDisplayMode, EmojiPair } from '../types/game';
+import type { RosterPlayer, PlayerGroup, PairDisplayMode } from '../types/game';
 
 // Avatars saved before self-hosting hold an icons8 URL: map them to the local file
 const OLD_AVATAR_URL = new RegExp(`^https://img\\.icons8\\.com/color/96/(${AVATAR_HEROES.join('|')})\\.png$`);
@@ -147,8 +147,3 @@ export function loadAntiCheat(): AntiCheatSettings {
 
 export function saveAntiCheat(settings: AntiCheatSettings): void { saveItem(ANTI_CHEAT_KEY, settings); }
 
-// ── Custom pairs ─────────────────────────────────────────────
-
-const CUSTOM_PAIRS_KEY = 'undercover-kids-custom-pairs';
-export function loadCustomPairs(): EmojiPair[] { return loadItem(CUSTOM_PAIRS_KEY, []); }
-export function saveCustomPairs(pairs: EmojiPair[]): void { saveItem(CUSTOM_PAIRS_KEY, pairs); }
