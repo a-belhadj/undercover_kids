@@ -9,6 +9,7 @@
   const tiles: { screen: Screen; emoji: string; label: string }[] = [
     { screen: 'groups', emoji: '👨‍👩‍👧', label: 'Joueurs' },
     { screen: 'pairs', emoji: '🃏', label: 'Paires' },
+    { screen: 'duo', emoji: '👯', label: 'À deux' },
     { screen: 'rules', emoji: '⚙️', label: 'Règles' },
   ]
 </script>

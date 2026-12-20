@@ -1,5 +1,8 @@
 export type Role = 'civil' | 'undercover' | 'mrwhite';
 
+/** Fin de manche à deux : une réponse commune, ou une réponse secrète par joueur. */
+export type DuoVote = 'common' | 'separate';
+
 export type PairDisplayMode = 'both' | 'icon' | 'text';
 
 export type GamePhase =
