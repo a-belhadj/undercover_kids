@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import IconButton from './IconButton.svelte'
+  import NavIcon from './NavIcon.svelte'
   import { back } from '../state/nav.svelte'
 
   let { title, extra, children }: { title: string; extra?: Snippet; children: Snippet } = $props()
@@ -8,7 +9,7 @@
 
 <section>
   <header>
-    <IconButton round label="Retour" onclick={back}>←</IconButton>
+    <IconButton round label="Retour" onclick={back}><NavIcon kind="back" /></IconButton>
     <h1>{title}</h1>
     {#if extra}<div class="extra">{@render extra()}</div>{/if}
   </header>

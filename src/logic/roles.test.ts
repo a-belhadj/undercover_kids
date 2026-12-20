@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getRoleDistribution, assignRoles, computeFinalCounts, clampIntrusCounts } from './roles';
+import { getRoleDistribution, assignRoles, computeFinalCounts, clampIntrusCounts, maxIntrus } from './roles';
 
 describe('getRoleDistribution', () => {
   describe('basic distributions with explicit counts', () => {
@@ -200,99 +200,50 @@ describe('assignRoles', () => {
   });
 });
 
+describe('maxIntrus', () => {
+  it('garde les civils majoritaires', () => {
+    expect([3, 4, 5, 6, 7, 8].map(maxIntrus)).toEqual([1, 1, 2, 2, 3, 3]);
+    expect(maxIntrus(1)).toBe(1);
+  });
+});
+
 describe('computeFinalCounts', () => {
-  it('returns all MW when undercover disabled', () => {
-    expect(computeFinalCounts({
-      intrusCount: 3, undercoverEnabled: false, mrWhiteEnabled: true,
-      randomSplit: false, undercoverCount: 2, mrWhiteCount: 1,
-    })).toEqual({ finalUC: 0, finalMW: 3 });
+  it('reprend exactement les nombres choisis', () => {
+    expect(computeFinalCounts({ undercoverCount: 2, mrWhiteCount: 1, randomSplit: false })).toEqual({ finalUC: 2, finalMW: 1 });
+    expect(computeFinalCounts({ undercoverCount: 0, mrWhiteCount: 2, randomSplit: false })).toEqual({ finalUC: 0, finalMW: 2 });
   });
 
-  it('returns all UC when mrWhite disabled', () => {
-    expect(computeFinalCounts({
-      intrusCount: 2, undercoverEnabled: true, mrWhiteEnabled: false,
-      randomSplit: false, undercoverCount: 1, mrWhiteCount: 1,
-    })).toEqual({ finalUC: 2, finalMW: 0 });
-  });
-
-  it('uses manual split when both enabled and randomSplit off', () => {
-    expect(computeFinalCounts({
-      intrusCount: 3, undercoverEnabled: true, mrWhiteEnabled: true,
-      randomSplit: false, undercoverCount: 2, mrWhiteCount: 1,
-    })).toEqual({ finalUC: 2, finalMW: 1 });
-  });
-
-  it('random split sums to intrusCount', () => {
-    for (let i = 0; i < 20; i++) {
-      const { finalUC, finalMW } = computeFinalCounts({
-        intrusCount: 4, undercoverEnabled: true, mrWhiteEnabled: true,
-        randomSplit: true, undercoverCount: 0, mrWhiteCount: 0,
-      });
-      expect(finalUC + finalMW).toBe(4);
+  it('en mode surprise, la somme reste égale au total', () => {
+    const seen = new Set<number>();
+    for (let i = 0; i < 200; i++) {
+      const { finalUC, finalMW } = computeFinalCounts({ undercoverCount: 3, mrWhiteCount: 0, randomSplit: true });
+      expect(finalUC + finalMW).toBe(3);
       expect(finalUC).toBeGreaterThanOrEqual(0);
       expect(finalMW).toBeGreaterThanOrEqual(0);
+      seen.add(finalMW);
     }
+    expect(seen.size).toBeGreaterThan(1);
   });
 });
 
 describe('clampIntrusCounts', () => {
-  it('clamps intrusCount to maxSpecial', () => {
-    const result = clampIntrusCounts(4, {
-      intrusCount: 5, undercoverEnabled: true, mrWhiteEnabled: false,
-      randomSplit: false, undercoverCount: 5, mrWhiteCount: 0,
-    });
-    expect(result.intrusCount).toBe(1);
-    expect(result.undercoverCount).toBe(1);
-    expect(result.mrWhiteCount).toBe(0);
+  const cfg = (undercoverCount: number, mrWhiteCount: number) => ({ undercoverCount, mrWhiteCount, randomSplit: false });
+
+  it('ne change rien quand le réglage est valide', () => {
+    expect(clampIntrusCounts(8, cfg(2, 1))).toEqual({ undercoverCount: 2, mrWhiteCount: 1 });
   });
 
-  it('forces UC=ic MW=0 when mrWhite disabled', () => {
-    const result = clampIntrusCounts(6, {
-      intrusCount: 2, undercoverEnabled: true, mrWhiteEnabled: false,
-      randomSplit: false, undercoverCount: 1, mrWhiteCount: 1,
-    });
-    expect(result).toEqual({ intrusCount: 2, undercoverCount: 2, mrWhiteCount: 0 });
+  it('plafonne le total à maxIntrus en retirant d\'abord les Mr White', () => {
+    expect(clampIntrusCounts(5, cfg(1, 3))).toEqual({ undercoverCount: 1, mrWhiteCount: 1 });
+    expect(clampIntrusCounts(3, cfg(1, 1))).toEqual({ undercoverCount: 1, mrWhiteCount: 0 });
+    expect(clampIntrusCounts(4, cfg(5, 0))).toEqual({ undercoverCount: 1, mrWhiteCount: 0 });
   });
 
-  it('forces UC=0 MW=ic when undercover disabled', () => {
-    const result = clampIntrusCounts(6, {
-      intrusCount: 2, undercoverEnabled: false, mrWhiteEnabled: true,
-      randomSplit: false, undercoverCount: 1, mrWhiteCount: 1,
-    });
-    expect(result).toEqual({ intrusCount: 2, undercoverCount: 0, mrWhiteCount: 2 });
+  it('garde un Mr White seul quand il n\'y a pas d\'Undercover', () => {
+    expect(clampIntrusCounts(6, cfg(0, 5))).toEqual({ undercoverCount: 0, mrWhiteCount: 2 });
   });
 
-  it('adjusts MW to match IC - UC when both enabled manual split', () => {
-    const result = clampIntrusCounts(8, {
-      intrusCount: 3, undercoverEnabled: true, mrWhiteEnabled: true,
-      randomSplit: false, undercoverCount: 2, mrWhiteCount: 0,
-    });
-    expect(result).toEqual({ intrusCount: 3, undercoverCount: 2, mrWhiteCount: 1 });
-  });
-
-  it('does not touch sub-counts when randomSplit is on', () => {
-    const result = clampIntrusCounts(8, {
-      intrusCount: 3, undercoverEnabled: true, mrWhiteEnabled: true,
-      randomSplit: true, undercoverCount: 5, mrWhiteCount: 7,
-    });
-    expect(result).toEqual({ intrusCount: 3, undercoverCount: 5, mrWhiteCount: 7 });
-  });
-
-  it('ensures intrusCount >= 1', () => {
-    const result = clampIntrusCounts(6, {
-      intrusCount: 0, undercoverEnabled: true, mrWhiteEnabled: false,
-      randomSplit: false, undercoverCount: 0, mrWhiteCount: 0,
-    });
-    expect(result.intrusCount).toBe(1);
-    expect(result.undercoverCount).toBe(1);
-  });
-
-  it('handles UC negative edge case', () => {
-    const result = clampIntrusCounts(6, {
-      intrusCount: 2, undercoverEnabled: true, mrWhiteEnabled: true,
-      randomSplit: false, undercoverCount: 5, mrWhiteCount: 0,
-    });
-    // uc=5, mw = 2-5 = -3 → mw=0, uc=2
-    expect(result).toEqual({ intrusCount: 2, undercoverCount: 2, mrWhiteCount: 0 });
+  it('un total nul devient 1 Undercover', () => {
+    expect(clampIntrusCounts(6, cfg(0, 0))).toEqual({ undercoverCount: 1, mrWhiteCount: 0 });
   });
 });

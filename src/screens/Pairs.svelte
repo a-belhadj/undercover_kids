@@ -5,7 +5,6 @@
   import ShareIcon from '../ui/ShareIcon.svelte'
   import Page from '../ui/Page.svelte'
   import PairRow from '../ui/PairRow.svelte'
-  import Segmented from '../ui/Segmented.svelte'
   import ShareCode from '../ui/ShareCode.svelte'
   import Toggle from '../ui/Toggle.svelte'
   import { CATEGORIES, emojiPairs } from '../data/emojiPairs'
@@ -23,11 +22,13 @@
     }),
   )
 
+  const current = $derived(byCategory.find((c) => c.id === category)!)
+
   let sharing = $state(false)
   let track = $state<HTMLElement>()
   const trackIndex = () => Math.round(track!.scrollLeft / track!.clientWidth)
 
-  // Swipe → pastille ; le clic sur une pastille → saut du rail (sans effet pendant un swipe : l'index est déjà bon).
+  // Swipe → catégorie active ; le clic sur une icône → saut du rail (sans effet pendant un swipe : l'index est déjà bon).
   const onscroll = () => {
     const c = CATEGORIES[trackIndex()]
     if (c) category = c.id
@@ -49,7 +50,12 @@
     <IconButton label="Partager" onclick={() => (sharing = true)}><ShareIcon /></IconButton>
   {/snippet}
 
-  <Segmented scroll label="Catégorie" bind:value={category} options={byCategory.map((c) => ({ value: c.id, label: `${c.icon} ${c.label} ${c.on}/${c.pairs.length}` }))} />
+  <nav class="cats" aria-label="Catégories">
+    {#each byCategory as k (k.id)}
+      <button class={{ on: k.id === category }} aria-label={k.label} aria-current={k.id === category} onclick={() => (category = k.id)}>{k.icon}</button>
+    {/each}
+  </nav>
+  <h2>{current.icon} {current.label} <span>{current.on}/{current.pairs.length}</span></h2>
   <div class="track" bind:this={track} {onscroll}>
     {#each byCategory as c (c.id)}
       <div class="pane">
@@ -74,4 +80,9 @@
 <style>
   .track { flex: 1; min-height: 0; margin: 0 -20px -28px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pane { overscroll-behavior-x: auto; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; padding: 0 20px 48px; display: flex; flex-direction: column; gap: 12px; }
+  .cats { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cats button { padding: 8px 0; border-radius: 14px; background: #fff; font-size: 20px; box-shadow: var(--lift); }
+  .cats .on { background: var(--ink); }
+  h2 { font-size: 22px; font-weight: 900; }
+  h2 span { color: var(--muted); font-size: 16px; margin-left: 6px; }
 </style>

@@ -1,7 +1,7 @@
 import type { PairDisplayMode, PlayerGroup, RosterPlayer } from '../types/game'
 import { generateId } from '../lib/generateId'
 import { load, save } from '../lib/persist'
-import { clampIntrusCounts } from '../logic/roles'
+import { clampIntrusCounts, maxIntrus } from '../logic/roles'
 
 export interface AntiCheat {
   allowPeek: boolean
@@ -15,12 +15,9 @@ export interface Settings {
   groups: PlayerGroup[]
   disabledPairIds: string[]
   selectedCategories: string[]
-  undercoverEnabled: boolean
-  mrWhiteEnabled: boolean
   randomSplit: boolean
   easyMode: boolean
   mrWhiteCannotStart: boolean
-  intrusCount: number
   undercoverCount: number
   mrWhiteCount: number
   pairDisplayMode: PairDisplayMode
@@ -32,12 +29,9 @@ const DEFAULTS: Settings = {
   groups: [],
   disabledPairIds: [],
   selectedCategories: [],
-  undercoverEnabled: true,
-  mrWhiteEnabled: false,
   randomSplit: false,
   easyMode: false,
   mrWhiteCannotStart: true,
-  intrusCount: 1,
   undercoverCount: 1,
   mrWhiteCount: 0,
   pairDisplayMode: 'both',
@@ -101,59 +95,36 @@ export function toggleCategory(id: string): void {
 
 // ── Intrus ───────────────────────────────────────────────────
 
-export type IntrusMode = 'undercover' | 'mrwhite' | 'random' | 'custom'
+/** Total d'intrus : en mode surprise, il est réparti au sort entre Undercover et Mr White au lancement. */
+export const intrusTotal = (): number => settings.undercoverCount + settings.mrWhiteCount
 
-export function intrusMode(): IntrusMode {
-  if (!settings.mrWhiteEnabled) return 'undercover'
-  if (!settings.undercoverEnabled) return 'mrwhite'
-  return settings.randomSplit ? 'random' : 'custom'
+/**
+ * Règle un rôle et déduit l'autre : le total reste entre 1 et `maxIntrus(playerCount)`.
+ * Ex. 5 joueurs (max 2) : 1 Undercover + 1 Mr White, puis « 2 Undercover » → Mr White passe à 0.
+ */
+function setRole(role: 'undercoverCount' | 'mrWhiteCount', n: number, playerCount: number): void {
+  const other = role === 'undercoverCount' ? 'mrWhiteCount' : 'undercoverCount'
+  const mine = Math.max(0, Math.min(n, maxIntrus(playerCount)))
+  const rest = Math.min(settings[other], maxIntrus(playerCount) - mine)
+  settings[role] = mine
+  settings[other] = mine + rest === 0 ? 1 : rest
+}
+export const setUndercoverCount = (n: number, playerCount: number): void => setRole('undercoverCount', n, playerCount)
+export const setMrWhiteCount = (n: number, playerCount: number): void => setRole('mrWhiteCount', n, playerCount)
+
+/** Mode surprise : fixe le total d'intrus (la répartition exacte n'a pas d'importance avant le tirage). */
+export function setIntrusTotal(n: number): void {
+  settings.undercoverCount = n
+  settings.mrWhiteCount = 0
 }
 
-export function setIntrusMode(mode: IntrusMode): void {
-  settings.undercoverEnabled = mode !== 'mrwhite'
-  settings.mrWhiteEnabled = mode !== 'undercover'
-  settings.randomSplit = mode === 'random'
-  fitIntrus(settings.intrusCount * 2 + 1)
+/** Active ou coupe le mode surprise ; à l'activation, on garde le même total. */
+export function setRandomSplit(on: boolean): void {
+  if (on) setIntrusTotal(intrusTotal())
+  settings.randomSplit = on
 }
 
-/** Nombre maximal d'intrus pour `playerCount` joueurs : les civils restent majoritaires. */
-export const maxIntrus = (playerCount: number): number => Math.max(1, Math.floor((playerCount - 1) / 2))
-
-/** Ramène le nombre d'intrus et leur répartition à des valeurs valides pour `playerCount` joueurs. */
+/** Ramène le réglage à des valeurs jouables pour `playerCount` joueurs. */
 export function fitIntrus(playerCount: number): void {
   Object.assign(settings, clampIntrusCounts(playerCount, settings))
-  // Un seul intrus : rien à répartir, on retombe sur un mode simple.
-  if (intrusMode() === 'custom' && settings.intrusCount < 2) setIntrusMode(settings.undercoverCount > 0 ? 'undercover' : 'mrwhite')
-}
-
-/** Répartition manuelle : `undercover` Undercover, le reste de Mr White. */
-export function setUndercoverCount(undercover: number): void {
-  settings.undercoverCount = Math.max(0, Math.min(undercover, settings.intrusCount))
-  settings.mrWhiteCount = settings.intrusCount - settings.undercoverCount
-}
-
-/** Les répartitions proposées : id → [Undercover, Mr White], `random` = 1 intrus tiré au sort. */
-const CHOICES: Record<string, [number, number]> = { u1: [1, 0], m1: [0, 1], u2: [2, 0], m2: [0, 2], um: [1, 1], random: [1, 0] }
-
-/** Les ids proposés pour `playerCount` joueurs (un seul intrus max : pas de choix à 2). */
-export const intrusChoices = (playerCount: number): string[] =>
-  Object.keys(CHOICES).filter((id) => id === 'random' || CHOICES[id][0] + CHOICES[id][1] <= maxIntrus(playerCount))
-
-/** Id de la répartition en cours, ou '' si elle ne correspond à aucune tuile. */
-export function intrusChoice(): string {
-  const mode = intrusMode()
-  if (mode === 'random') return 'random'
-  if (mode === 'undercover') return `u${settings.intrusCount}`
-  if (mode === 'mrwhite') return `m${settings.intrusCount}`
-  return settings.undercoverCount === 1 && settings.mrWhiteCount === 1 ? 'um' : ''
-}
-
-export function chooseIntrus(id: string): void {
-  const [u, m] = CHOICES[id]
-  settings.undercoverEnabled = id === 'random' || u > 0
-  settings.mrWhiteEnabled = id === 'random' || m > 0
-  settings.randomSplit = id === 'random'
-  settings.intrusCount = u + m
-  settings.undercoverCount = u
-  settings.mrWhiteCount = m
 }

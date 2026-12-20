@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { flushSync } from 'svelte'
 import {
-  addGroup, addPlayer, chooseIntrus, fitIntrus, intrusChoice, intrusChoices, intrusMode, loadSettings, removePlayer, setPairsEnabled, setIntrusMode, setUndercoverCount, settings, toggleCategory,
+  addGroup, addPlayer, fitIntrus, intrusTotal, loadSettings, removePlayer, setIntrusTotal, setMrWhiteCount, setPairsEnabled, setRandomSplit, setUndercoverCount, settings, toggleCategory,
 } from './settings.svelte'
 
 beforeEach(() => {
@@ -52,50 +52,56 @@ describe('settings', () => {
 })
 
 describe('intrus', () => {
-  it('traduit le mode en réglages et inversement', () => {
-    settings.intrusCount = 2
-    for (const mode of ['undercover', 'mrwhite', 'random', 'custom'] as const) {
-      setIntrusMode(mode)
-      expect(intrusMode()).toBe(mode)
-    }
-  })
-
-  it('limite les intrus pour garder une majorité de civils', () => {
-    settings.intrusCount = 5
-    fitIntrus(5)
-    expect(settings.intrusCount).toBe(2)
-    fitIntrus(3)
-    expect(settings.intrusCount).toBe(1)
-  })
-
-  it('la répartition manuelle donne le reste à Mr White', () => {
-    settings.intrusCount = 3
-    setIntrusMode('custom')
-    setUndercoverCount(2)
+  it('règle chaque rôle séparément', () => {
+    setUndercoverCount(2, 8)
+    setMrWhiteCount(1, 8)
     expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([2, 1])
-    setUndercoverCount(9)
-    expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([3, 0])
+    expect(settings.randomSplit).toBe(false)
   })
 
-  it('repasse en mode simple quand il ne reste qu’un intrus à répartir', () => {
-    settings.intrusCount = 2
-    setIntrusMode('custom')
-    setUndercoverCount(0)
-    settings.intrusCount = 1
+  it('un rôle réglé déduit l\'autre pour rester jouable', () => {
+    setUndercoverCount(1, 5)
+    setMrWhiteCount(1, 5)
+    setUndercoverCount(2, 5)
+    expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([2, 0])
+    setMrWhiteCount(2, 5)
+    expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([0, 2])
+    setMrWhiteCount(9, 5)
+    expect(settings.mrWhiteCount).toBe(2)
+  })
+
+  it('ne laisse jamais zéro intrus', () => {
+    setUndercoverCount(1, 5)
+    setMrWhiteCount(0, 5)
+    setUndercoverCount(0, 5)
+    expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([0, 1])
+  })
+
+  it('fitIntrus ramène le réglage au maximum, Mr White en premier', () => {
+    settings.undercoverCount = 1
+    settings.mrWhiteCount = 2
+    fitIntrus(5)
+    expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([1, 1])
     fitIntrus(3)
-    expect(intrusMode()).toBe('mrwhite')
+    expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([1, 0])
   })
 
-  it('propose des tuiles selon le nombre de joueurs et les applique', () => {
-    expect(intrusChoices(3)).toEqual(['u1', 'm1', 'random'])
-    expect(intrusChoices(5)).toEqual(['u1', 'm1', 'u2', 'm2', 'um', 'random'])
-    chooseIntrus('um')
-    expect(intrusChoice()).toBe('um')
-    chooseIntrus('m2')
-    expect(intrusChoice()).toBe('m2')
-    chooseIntrus('random')
-    expect(intrusChoice()).toBe('random')
-    chooseIntrus('u1')
-    expect(intrusChoice()).toBe('u1')
+  it('fitIntrus ne laisse jamais zéro intrus', () => {
+    settings.undercoverCount = 0
+    settings.mrWhiteCount = 0
+    fitIntrus(6)
+    expect(intrusTotal()).toBe(1)
+  })
+
+  it('le mode surprise garde le même total', () => {
+    settings.undercoverCount = 1
+    settings.mrWhiteCount = 1
+    setRandomSplit(true)
+    expect(settings.randomSplit).toBe(true)
+    expect(intrusTotal()).toBe(2)
+    setIntrusTotal(1)
+    expect(intrusTotal()).toBe(1)
+    setRandomSplit(false)
+    expect(settings.randomSplit).toBe(false)
   })
 })

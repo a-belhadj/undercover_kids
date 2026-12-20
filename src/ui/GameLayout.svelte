@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte'
   import ConfirmOverlay from './ConfirmOverlay.svelte'
   import IconButton from './IconButton.svelte'
+  import NavIcon from './NavIcon.svelte'
   import { goHome } from '../state/game.svelte'
 
   let { title, children }: { title: string; children: Snippet } = $props()
@@ -11,7 +12,7 @@
 <section>
   <header>
     <h1>{title}</h1>
-    <IconButton round label="Quitter la partie" onclick={() => (confirming = true)}>✕</IconButton>
+    <IconButton round label="Quitter la partie" onclick={() => (confirming = true)}><NavIcon kind="close" /></IconButton>
   </header>
   <div class="body">{@render children()}</div>
 </section>

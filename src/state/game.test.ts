@@ -17,13 +17,23 @@ beforeEach(() => {
 
 describe('startGame', () => {
   it('distribue les rôles et passe en révélation', () => {
-    settings.intrusCount = 2
     settings.undercoverCount = 2
+    settings.mrWhiteCount = 0
+    settings.randomSplit = false
     startGame(people)
     expect(game.phase).toBe('reveal')
     expect(game.players).toHaveLength(5)
     expect(game.players.filter((p) => p.role === 'undercover')).toHaveLength(2)
     expect(game.speakingOrder.toSorted()).toEqual([0, 1, 2, 3, 4])
+  })
+
+  it('respecte un Undercover et un Mr White choisis', () => {
+    settings.undercoverCount = 1
+    settings.mrWhiteCount = 1
+    settings.randomSplit = false
+    startGame(people)
+    expect(game.players.filter((p) => p.role === 'undercover')).toHaveLength(1)
+    expect(game.players.filter((p) => p.role === 'mrwhite')).toHaveLength(1)
   })
 
   it('ne tire jamais une paire désactivée', () => {

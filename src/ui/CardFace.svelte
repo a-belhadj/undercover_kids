@@ -1,5 +1,6 @@
 <script lang="ts">
   import Glyph from './Glyph.svelte'
+  import { MR_WHITE_ICON } from '../lib/roleLabels'
   import type { PairDisplayMode } from '../types/game'
 
   interface Props {
@@ -14,7 +15,7 @@
 
 <span class="face">
   {#if emoji === null}
-    <Glyph value="❓" {size} />
+    <Glyph value={MR_WHITE_ICON} {size} />
   {:else}
     {#if mode !== 'text'}<Glyph value={emoji} {size} />{/if}
     {#if mode !== 'icon' && label}<b style="font-size:{Math.max(14, size / 4)}px">{label}</b>{/if}

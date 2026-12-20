@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, type Snippet } from 'svelte'
   import IconButton from './IconButton.svelte'
+  import NavIcon from './NavIcon.svelte'
 
   interface Props {
     onclose: () => void
@@ -31,7 +32,7 @@
     {#if title}
       <header>
         <span>{title}</span>
-        <IconButton round label="Fermer" onclick={onclose}>✕</IconButton>
+        <IconButton round label="Fermer" onclick={onclose}><NavIcon kind="close" /></IconButton>
       </header>
     {/if}
     <div class="body">{@render children()}</div>

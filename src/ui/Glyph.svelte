@@ -15,6 +15,6 @@
 </span>
 
 <style>
-  .glyph { width: var(--s); height: var(--s); display: grid; place-items: center; font-size: calc(var(--s) * 0.9); line-height: 1; flex: none; }
+  .glyph { width: var(--s); height: var(--s); display: inline-grid; vertical-align: middle; place-items: center; font-size: calc(var(--s) * 0.9); line-height: 1; flex: none; }
   img { width: 100%; height: 100%; }
 </style>

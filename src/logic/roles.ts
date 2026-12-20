@@ -26,67 +26,39 @@ export function getRoleDistribution(
   return { civil, undercover: uc, mrwhite: mw };
 }
 
+/** Réglage des intrus : nombre de chaque rôle, ou (`randomSplit`) un total dont la répartition est tirée au sort. */
 export interface IntrusConfig {
-  intrusCount: number;
-  undercoverEnabled: boolean;
-  mrWhiteEnabled: boolean;
-  randomSplit: boolean;
   undercoverCount: number;
   mrWhiteCount: number;
+  randomSplit: boolean;
 }
 
-/**
- * Compute the final UC/MW counts from the intrus configuration.
- * Pure function — no side effects.
- */
+/** Nombre maximal d'intrus pour `playerCount` joueurs : les civils restent majoritaires. */
+export const maxIntrus = (playerCount: number): number => Math.max(1, Math.floor((playerCount - 1) / 2));
+
+/** Nombre final d'Undercover et de Mr White. En mode surprise, le total est tiré au sort entre les deux rôles. */
 export function computeFinalCounts(config: IntrusConfig): { finalUC: number; finalMW: number } {
-  const { intrusCount, undercoverEnabled, mrWhiteEnabled, randomSplit, undercoverCount, mrWhiteCount } = config;
-  if (!undercoverEnabled) {
-    return { finalUC: 0, finalMW: intrusCount };
-  }
-  if (!mrWhiteEnabled) {
-    return { finalUC: intrusCount, finalMW: 0 };
-  }
-  // Both enabled
-  if (randomSplit) {
-    // Random split: each can be 0, sum = intrusCount
-    const finalMW = Math.floor(Math.random() * (intrusCount + 1));
-    return { finalUC: intrusCount - finalMW, finalMW };
-  }
-  // Manual split: use stored sub-counts
-  return { finalUC: undercoverCount, finalMW: mrWhiteCount };
+  const { undercoverCount, mrWhiteCount, randomSplit } = config;
+  if (!randomSplit) return { finalUC: undercoverCount, finalMW: mrWhiteCount };
+  const total = undercoverCount + mrWhiteCount;
+  const finalMW = Math.floor(Math.random() * (total + 1));
+  return { finalUC: total - finalMW, finalMW };
 }
 
 /**
- * Clamp intrus sub-counts so they are consistent with playerCount and enabled flags.
- * Returns the clamped values for intrusCount, undercoverCount, and mrWhiteCount.
+ * Ramène le réglage à une valeur jouable pour `playerCount` joueurs :
+ * total entre 1 et `maxIntrus`, en retirant d'abord des Mr White ; un total nul devient 1 Undercover.
  */
 export function clampIntrusCounts(
   playerCount: number,
   config: IntrusConfig,
-): { intrusCount: number; undercoverCount: number; mrWhiteCount: number } {
-  const { undercoverEnabled, mrWhiteEnabled, randomSplit } = config;
-  const maxSpecial = Math.floor((playerCount - 1) / 2);
-  const ic = Math.max(1, Math.min(config.intrusCount, maxSpecial));
-
-  if (!mrWhiteEnabled) {
-    return { intrusCount: ic, undercoverCount: ic, mrWhiteCount: 0 };
-  }
-  if (!undercoverEnabled) {
-    return { intrusCount: ic, undercoverCount: 0, mrWhiteCount: ic };
-  }
-  if (randomSplit) {
-    return { intrusCount: ic, undercoverCount: config.undercoverCount, mrWhiteCount: config.mrWhiteCount };
-  }
-  // Both enabled, manual split: ensure UC + MW = ic, each >= 0
-  let uc = config.undercoverCount;
-  let mw = config.mrWhiteCount;
-  if (uc + mw !== ic) {
-    mw = ic - uc;
-    if (mw < 0) { mw = 0; uc = ic; }
-    if (uc < 0) { uc = 0; mw = ic; }
-  }
-  return { intrusCount: ic, undercoverCount: uc, mrWhiteCount: mw };
+): { undercoverCount: number; mrWhiteCount: number } {
+  const max = maxIntrus(playerCount);
+  const uc = Math.max(0, Math.round(config.undercoverCount));
+  const mw = Math.max(0, Math.round(config.mrWhiteCount));
+  if (uc + mw === 0) return { undercoverCount: 1, mrWhiteCount: 0 };
+  const undercoverCount = Math.min(uc, max);
+  return { undercoverCount, mrWhiteCount: Math.min(mw, max - undercoverCount) };
 }
 
 export function assignRoles(

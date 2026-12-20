@@ -15,5 +15,5 @@
 
 <style>
   button { background: none; font-size: 20px; padding: 4px; }
-  .round { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff; font-size: 20px; box-shadow: var(--lift); }
+  .round { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: var(--lift); }
 </style>
