@@ -23,6 +23,8 @@ export function pickPair(
       ? allPairs.filter((p) => catSet.has(p.category))
       : allPairs;
   }
+  // Selected category may be empty (e.g. all custom pairs deleted): use everything
+  if (pool.length === 0) pool = allPairs;
   return pool[Math.floor(Math.random() * pool.length)];
 }
 

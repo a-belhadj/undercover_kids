@@ -85,3 +85,11 @@ describe('encode/decode symmetry', () => {
     expect(decoded).toEqual(disabled);
   });
 });
+
+describe('pair order', () => {
+  // Share codes are bit positions in emojiPairs: reordering or inserting mid-list
+  // silently breaks old codes. Add new pairs at the END, then run `vitest -u`.
+  it('keeps the order of pair ids stable', () => {
+    expect(emojiPairs.map((p) => p.id)).toMatchSnapshot();
+  });
+});

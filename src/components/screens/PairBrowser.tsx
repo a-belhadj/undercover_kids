@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { CATEGORIES, emojiPairs } from '../../data/emojiPairs';
-import { loadDisabledPairs, saveDisabledPairs } from '../../lib/storage';
+import { useGameStore } from '../../store/gameStore';
 import { encodePairConfig, decodePairConfig } from '../../lib/pairConfig';
 import { isImageUrl } from '../../lib/isImageUrl';
 import styles from './PairBrowser.module.css';
@@ -18,36 +18,23 @@ interface PairBrowserProps {
 }
 
 export default function PairBrowser({ onClose, embedded }: PairBrowserProps) {
-  const [disabledIds, setDisabledIds] = useState<Set<string>>(() => new Set(loadDisabledPairs()));
+  const disabledPairIds = useGameStore((st) => st.disabledPairIds);
+  const setDisabledPairs = useGameStore((st) => st.setDisabledPairs);
+  const disabledIds = useMemo(() => new Set(disabledPairIds), [disabledPairIds]);
   const [shareCode, setShareCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [importCode, setImportCode] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState(false);
 
-  useEffect(() => {
-    saveDisabledPairs([...disabledIds]);
-  }, [disabledIds]);
-
-  const enablePair = (id: string) => {
-    setDisabledIds((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
-  };
+  const enablePair = (id: string) => setDisabledPairs(disabledPairIds.filter((x) => x !== id));
 
   const enableCategory = (categoryId: string) => {
-    setDisabledIds((prev) => {
-      const next = new Set(prev);
-      for (const pair of emojiPairs.filter((p) => p.category === categoryId)) {
-        next.delete(pair.id);
-      }
-      return next;
-    });
+    const ids = new Set(emojiPairs.filter((p) => p.category === categoryId).map((p) => p.id));
+    setDisabledPairs(disabledPairIds.filter((x) => !ids.has(x)));
   };
 
-  const enableAll = () => setDisabledIds(new Set());
+  const enableAll = () => setDisabledPairs([]);
 
   const handleShare = () => {
     const code = encodePairConfig(disabledIds);
@@ -95,7 +82,9 @@ export default function PairBrowser({ onClose, embedded }: PairBrowserProps) {
       setImportSuccess(false);
       return;
     }
-    setDisabledIds(result);
+    // The code only covers built-in pairs: keep the disabled state of custom ones
+    const builtinIds = new Set(emojiPairs.map((p) => p.id));
+    setDisabledPairs([...result, ...disabledPairIds.filter((id) => !builtinIds.has(id))]);
     setImportError(null);
     setImportSuccess(true);
     setShareCode(null);

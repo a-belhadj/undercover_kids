@@ -16,6 +16,7 @@ interface GameActions {
   removeCustomPair: (id: string) => void;
   updateCustomPair: (pair: EmojiPair) => void;
   toggleDisabledPair: (id: string) => void;
+  setDisabledPairs: (ids: string[]) => void;
   disabledPairIds: string[];
 
   // Setup
@@ -57,6 +58,28 @@ function extractPlayerProps(players: Player[]) {
     names: players.map((p) => p.name),
     emojis: players.map((p) => p.avatarEmoji),
     colors: players.map((p) => p.avatarColor),
+  };
+}
+
+/** Build the state of a fresh round (new pair, roles, speaking order) for the given players */
+function dealGame(
+  state: GameState & { customPairs: EmojiPair[]; disabledPairIds: string[] },
+  names: string[],
+  emojis: string[],
+  colors: string[],
+) {
+  const { finalUC, finalMW } = computeFinalCounts(state);
+  const pair = pickPair(state.selectedCategories, state.disabledPairIds, state.customPairs);
+  const players = createPlayers(names, emojis, colors, pair, finalUC, finalMW);
+  return {
+    phase: 'reveal' as const,
+    players,
+    currentPair: pair,
+    currentPlayerIndex: 0,
+    speakingOrder: buildSpeakingOrder(players, state.mrWhiteCannotStart),
+    winner: null,
+    cheatLog: { peekCounts: {}, showAllCount: 0 },
+    revealedPlayers: [],
   };
 }
 
@@ -105,11 +128,14 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
     set({ customPairs: pairs });
   },
 
+  setDisabledPairs: (ids) => {
+    saveDisabledPairs(ids);
+    set({ disabledPairIds: ids });
+  },
+
   toggleDisabledPair: (id) => {
     const current = get().disabledPairIds;
-    const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
-    saveDisabledPairs(next);
-    set({ disabledPairIds: next });
+    get().setDisabledPairs(current.includes(id) ? current.filter((x) => x !== id) : [...current, id]);
   },
 
   antiCheat: loadAntiCheat(),
@@ -129,16 +155,6 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
     speakingOrder: [],
     winner: null,
     cheatLog: { peekCounts: {}, showAllCount: 0 },
-    undercoverCount: get().undercoverCount,
-    mrWhiteCount: get().mrWhiteCount,
-    intrusCount: get().intrusCount,
-    undercoverEnabled: get().undercoverEnabled,
-    mrWhiteEnabled: get().mrWhiteEnabled,
-    randomSplit: get().randomSplit,
-    easyMode: get().easyMode,
-    selectedCategories: get().selectedCategories,
-    mrWhiteCannotStart: get().mrWhiteCannotStart,
-    pairDisplayMode: get().pairDisplayMode,
     revealedPlayers: [],
   }),
 
@@ -207,27 +223,11 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
   },
 
   startGame: (names, avatarEmojis, avatarColors) => {
-    const state = get();
-    const { selectedCategories, mrWhiteCannotStart, customPairs } = state;
-    const { finalUC, finalMW } = computeFinalCounts(state);
-    const disabledPairs = loadDisabledPairs();
-    const pair = pickPair(selectedCategories, disabledPairs, customPairs);
-    const players = createPlayers(names, avatarEmojis, avatarColors, pair, finalUC, finalMW);
-    const speakingOrder = buildSpeakingOrder(players, mrWhiteCannotStart);
     // Persist player profiles so they survive app restarts
     savePlayerProfiles(
       names.map((name, i) => ({ name, avatarEmoji: avatarEmojis[i], avatarColor: avatarColors[i] })),
     );
-    set({
-      phase: 'reveal',
-      players,
-      currentPair: pair,
-      currentPlayerIndex: 0,
-      speakingOrder,
-      winner: null,
-      cheatLog: { peekCounts: {}, showAllCount: 0 },
-      revealedPlayers: [],
-    });
+    set(dealGame(get(), names, avatarEmojis, avatarColors));
   },
 
   nextReveal: () => {
@@ -261,41 +261,18 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
   },
 
   restartWithSamePlayers: () => {
-    const state = get();
-    const { players, selectedCategories, mrWhiteCannotStart, customPairs } = state;
-    const { finalUC, finalMW } = computeFinalCounts(state);
-    const { names, emojis, colors } = extractPlayerProps(players);
-    const disabledPairs = loadDisabledPairs();
-    const pair = pickPair(selectedCategories, disabledPairs, customPairs);
-    const newPlayers = createPlayers(names, emojis, colors, pair, finalUC, finalMW);
-    const speakingOrder = buildSpeakingOrder(newPlayers, mrWhiteCannotStart);
+    const { names, emojis, colors } = extractPlayerProps(get().players);
     // Keep profiles in sync for app restarts
     savePlayerProfiles(
       names.map((name, i) => ({ name, avatarEmoji: emojis[i], avatarColor: colors[i] })),
     );
-    set({
-      phase: 'reveal',
-      players: newPlayers,
-      currentPair: pair,
-      currentPlayerIndex: 0,
-      speakingOrder,
-      winner: null,
-      cheatLog: { peekCounts: {}, showAllCount: 0 },
-      revealedPlayers: [],
-    });
+    set(dealGame(get(), names, emojis, colors));
   },
 
   disableCurrentPairAndRestart: (firstPlayerIndex?: number) => {
-    const state = get();
-    const { currentPair, players, selectedCategories, mrWhiteCannotStart, customPairs } = state;
-    const { finalUC, finalMW } = computeFinalCounts(state);
-    // Add current pair to disabled list
-    if (currentPair) {
-      const disabled = loadDisabledPairs();
-      if (!disabled.includes(currentPair.id)) {
-        disabled.push(currentPair.id);
-        saveDisabledPairs(disabled);
-      }
+    const { currentPair, players, disabledPairIds, setDisabledPairs } = get();
+    if (currentPair && !disabledPairIds.includes(currentPair.id)) {
+      setDisabledPairs([...disabledPairIds, currentPair.id]);
     }
     // Restart with same players but a new pair
     // If firstPlayerIndex is set, rotate the player order so that player sees their card first
@@ -306,20 +283,7 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
       emojis = rotate(emojis);
       colors = rotate(colors);
     }
-    const disabledPairs = loadDisabledPairs();
-    const pair = pickPair(selectedCategories, disabledPairs, customPairs);
-    const newPlayers = createPlayers(names, emojis, colors, pair, finalUC, finalMW);
-    const speakingOrder = buildSpeakingOrder(newPlayers, mrWhiteCannotStart);
-    set({
-      phase: 'reveal',
-      players: newPlayers,
-      currentPair: pair,
-      currentPlayerIndex: 0,
-      speakingOrder,
-      winner: null,
-      cheatLog: { peekCounts: {}, showAllCount: 0 },
-      revealedPlayers: [],
-    });
+    set(dealGame(get(), names, emojis, colors));
   },
 
   eliminatePlayer: (playerIndex: number) => {

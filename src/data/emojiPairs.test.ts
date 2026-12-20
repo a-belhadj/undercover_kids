@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CATEGORIES, emojiPairs } from './emojiPairs';
+import { isImageUrl } from '../lib/isImageUrl';
 
 describe('CATEGORIES', () => {
   it('has 14 categories', () => {
@@ -97,8 +98,8 @@ describe('emojiPairs', () => {
     const heroesPairs = emojiPairs.filter((p) => p.category === 'heroes');
     expect(heroesPairs.length).toBeGreaterThan(0);
     for (const pair of heroesPairs) {
-      expect(pair.civil).toMatch(/^https?:\/\//);
-      expect(pair.undercover).toMatch(/^https?:\/\//);
+      expect(isImageUrl(pair.civil)).toBe(true);
+      expect(isImageUrl(pair.undercover)).toBe(true);
     }
   });
 

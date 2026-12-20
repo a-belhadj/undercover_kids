@@ -30,6 +30,12 @@ describe('pickPair', () => {
     expect(categories.size).toBeGreaterThanOrEqual(2);
   });
 
+  it('falls back to all pairs when the selected category has no pair', () => {
+    const pair = pickPair(['custom'], [], []);
+    expect(pair).toBeDefined();
+    expect(emojiPairs).toContainEqual(pair);
+  });
+
   it('when a single category is given, always returns that category', () => {
     for (let i = 0; i < 50; i++) {
       const pair = pickPair(['animals']);

@@ -20,7 +20,15 @@ const RANDOM_SPLIT_KEY = 'undercover-kids-random-split';
 const PAIR_DISPLAY_MODE_KEY = 'undercover-kids-pair-display-mode';
 const ANTI_CHEAT_KEY = 'undercover-kids-anti-cheat';
 
+import { AVATAR_BASE, AVATAR_HEROES } from '../types/game';
 import type { RosterPlayer, PlayerGroup, PairDisplayMode, EmojiPair } from '../types/game';
+
+// Avatars saved before self-hosting hold an icons8 URL: map them to the local file
+const OLD_AVATAR_URL = new RegExp(`^https://img\\.icons8\\.com/color/96/(${AVATAR_HEROES.join('|')})\\.png$`);
+function toLocalAvatar<T extends { avatarEmoji: string }>(item: T): T {
+  const m = OLD_AVATAR_URL.exec(item.avatarEmoji);
+  return m ? { ...item, avatarEmoji: `${AVATAR_BASE}${m[1]}.png` } : item;
+}
 
 // ── Internal helpers ─────────────────────────────────────────
 
@@ -44,12 +52,8 @@ function saveItem<T>(key: string, value: T): void {
 
 // ── Player profiles ──────────────────────────────────────────
 
-export function loadPlayerProfiles(): PlayerProfile[] { return loadItem(STORAGE_KEY, []); }
+export function loadPlayerProfiles(): PlayerProfile[] { return loadItem<PlayerProfile[]>(STORAGE_KEY, []).map(toLocalAvatar); }
 export function savePlayerProfiles(profiles: PlayerProfile[]): void { saveItem(STORAGE_KEY, profiles); }
-
-export function clearPlayerProfiles(): void {
-  try { localStorage.removeItem(STORAGE_KEY); } catch { /* noop */ }
-}
 
 // ── Undercover count ─────────────────────────────────────────
 
@@ -73,7 +77,7 @@ export function saveEasyMode(enabled: boolean): void { saveItem(EASY_MODE_KEY, e
 
 // ── Roster (persistent player list) ─────────────────────────
 
-export function loadRoster(): RosterPlayer[] { return loadItem(ROSTER_KEY, []); }
+export function loadRoster(): RosterPlayer[] { return loadItem<RosterPlayer[]>(ROSTER_KEY, []).map(toLocalAvatar); }
 export function saveRoster(roster: RosterPlayer[]): void { saveItem(ROSTER_KEY, roster); }
 
 // ── Groups (named sets of roster player ids) ────────────────

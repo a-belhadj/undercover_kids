@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   loadPlayerProfiles,
   savePlayerProfiles,
-  clearPlayerProfiles,
   loadUndercoverCount,
   saveUndercoverCount,
   loadMrWhiteCount,
@@ -69,23 +68,18 @@ describe('savePlayerProfiles', () => {
   });
 });
 
-describe('clearPlayerProfiles', () => {
-  it('clears saved profiles', () => {
-    const profiles: PlayerProfile[] = [
-      { name: 'Alice', avatarEmoji: '🐱', avatarColor: '#ff0000' },
-    ];
-    savePlayerProfiles(profiles);
-    clearPlayerProfiles();
-    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
-  });
-
-  it('loadPlayerProfiles returns empty array after clear', () => {
-    const profiles: PlayerProfile[] = [
-      { name: 'Alice', avatarEmoji: '🐱', avatarColor: '#ff0000' },
-    ];
-    savePlayerProfiles(profiles);
-    clearPlayerProfiles();
-    expect(loadPlayerProfiles()).toEqual([]);
+describe('legacy icons8 avatars', () => {
+  it('maps a saved icons8 hero URL to the self-hosted file', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { name: 'Bob', avatarEmoji: 'https://img.icons8.com/color/96/batman.png', avatarColor: '#fff' },
+        { name: 'Eve', avatarEmoji: '🐱', avatarColor: '#000' },
+      ]),
+    );
+    const [bob, eve] = loadPlayerProfiles();
+    expect(bob.avatarEmoji).toBe(`${import.meta.env.BASE_URL}avatars/batman.png`);
+    expect(eve.avatarEmoji).toBe('🐱');
   });
 });
 

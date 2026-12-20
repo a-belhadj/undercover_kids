@@ -57,18 +57,19 @@ export interface GameState {
   revealedPlayers: number[];
 }
 
-export const AVATAR_EMOJIS = [
+/** Hero avatar images are self-hosted in public/avatars (work offline, no third-party request) */
+export const AVATAR_BASE = `${import.meta.env.BASE_URL}avatars/`;
+
+export const AVATAR_HEROES = [
+  'spiderman-head', 'batman', 'superman', 'iron-man',
+  'hulk', 'captain-america', 'wonder-woman', 'deadpool',
+] as const;
+
+export const AVATAR_EMOJIS: readonly string[] = [
   '🐶', '🐱', '🐸', '🐰', '🦊', '🐼', '🦁', '🐧',
   '🐯', '🐮', '🐷', '🐵', '🦄', '🐲', '🦋', '🐢',
-  'https://img.icons8.com/color/96/spiderman-head.png',
-  'https://img.icons8.com/color/96/batman.png',
-  'https://img.icons8.com/color/96/superman.png',
-  'https://img.icons8.com/color/96/iron-man.png',
-  'https://img.icons8.com/color/96/hulk.png',
-  'https://img.icons8.com/color/96/captain-america.png',
-  'https://img.icons8.com/color/96/wonder-woman.png',
-  'https://img.icons8.com/color/96/deadpool.png',
-] as const;
+  ...AVATAR_HEROES.map((name) => `${AVATAR_BASE}${name}.png`),
+];
 
 export const AVATAR_COLORS = [
   '#E17055',

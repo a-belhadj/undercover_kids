@@ -5,7 +5,6 @@ import type { EmojiPair } from '../types/game';
 vi.mock('../lib/storage', () => ({
   savePlayerProfiles: vi.fn(),
   loadPlayerProfiles: vi.fn(() => []),
-  clearPlayerProfiles: vi.fn(),
   loadUndercoverCount: vi.fn(() => 1),
   saveUndercoverCount: vi.fn(),
   loadMrWhiteCount: vi.fn(() => 0),
@@ -592,6 +591,28 @@ describe('gameStore', () => {
       expect(useGameStore.getState().winner).toBe('civil');
       useGameStore.getState().goHome();
       expect(useGameStore.getState().winner).toBeNull();
+    });
+  });
+
+  describe('disabled pairs', () => {
+    beforeEach(() => {
+      useGameStore.setState({ disabledPairIds: [] });
+      useGameStore.getState().startGame(['A', 'B', 'C'], ['🐶', '🐱', '🐸'], ['#111', '#222', '#333']);
+    });
+
+    it('keeps the pair disabled by disableCurrentPairAndRestart after a later toggle', () => {
+      const firstId = useGameStore.getState().currentPair!.id;
+      useGameStore.getState().disableCurrentPairAndRestart();
+      expect(useGameStore.getState().disabledPairIds).toContain(firstId);
+
+      useGameStore.getState().toggleDisabledPair('custom-1');
+      expect(useGameStore.getState().disabledPairIds).toEqual(expect.arrayContaining([firstId, 'custom-1']));
+    });
+
+    it('never draws a disabled pair again', () => {
+      const firstId = useGameStore.getState().currentPair!.id;
+      useGameStore.getState().disableCurrentPairAndRestart();
+      expect(useGameStore.getState().currentPair!.id).not.toBe(firstId);
     });
   });
 });

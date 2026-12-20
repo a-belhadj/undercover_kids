@@ -3,7 +3,7 @@ import { useGameStore } from '../../store/gameStore';
 import { clampIntrusCounts } from '../../logic/roles';
 import { CATEGORIES, emojiPairs } from '../../data/emojiPairs';
 import { AVATAR_EMOJIS, AVATAR_COLORS } from '../../types/game';
-import { loadPlayerProfiles, savePlayerProfiles, loadDisabledPairs, loadRoster, saveRoster, loadGroups, saveGroups } from '../../lib/storage';
+import { loadPlayerProfiles, savePlayerProfiles, loadRoster, saveRoster, loadGroups, saveGroups } from '../../lib/storage';
 import { generateId } from '../../lib/generateId';
 import { resolveGroupMembers } from '../../lib/resolveGroupMembers';
 import { useDragListeners } from '../../hooks/useDragListeners';
@@ -16,7 +16,7 @@ import styles from './SetupScreen.module.css';
 const MAX_PLAYERS = 16;
 
 export default function SetupScreen() {
-  const { setPhase, startGame, undercoverCount, setUndercoverCount, mrWhiteCount, setMrWhiteCount, intrusCount, setIntrusCount, undercoverEnabled, setUndercoverEnabled, mrWhiteEnabled, setMrWhiteEnabled, randomSplit, setRandomSplit, selectedCategories, toggleCategory, setSelectedCategory, customPairs } =
+  const { setPhase, startGame, undercoverCount, setUndercoverCount, mrWhiteCount, setMrWhiteCount, intrusCount, setIntrusCount, undercoverEnabled, setUndercoverEnabled, mrWhiteEnabled, setMrWhiteEnabled, randomSplit, setRandomSplit, selectedCategories, toggleCategory, setSelectedCategory, customPairs, disabledPairIds } =
     useGameStore();
 
   // Load saved profiles on mount
@@ -25,7 +25,7 @@ export default function SetupScreen() {
 
   // Count enabled & total pairs per category
   const { enabledPerCategory, totalPerCategory } = useMemo(() => {
-    const disabled = new Set(loadDisabledPairs());
+    const disabled = new Set(disabledPairIds);
     const enabled: Record<string, number> = {};
     const total: Record<string, number> = {};
     for (const cat of CATEGORIES) { enabled[cat.id] = 0; total[cat.id] = 0; }
@@ -34,7 +34,7 @@ export default function SetupScreen() {
       if (!disabled.has(pair.id)) enabled[pair.category]++;
     }
     return { enabledPerCategory: enabled, totalPerCategory: total };
-  }, []);
+  }, [disabledPairIds]);
 
   const customPairsCount = customPairs.length;
 

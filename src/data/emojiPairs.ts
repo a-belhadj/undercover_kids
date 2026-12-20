@@ -1,3 +1,4 @@
+import { AVATAR_BASE } from '../types/game';
 import type { EmojiPair } from '../types/game';
 
 export const CATEGORIES = [
@@ -142,24 +143,24 @@ export const emojiPairs: EmojiPair[] = [
 
   // ── Super-Héros (Icons8 CDN) ─────────────────────────
   // Ressemblance : même univers ou même type de pouvoir
-  { id: 'h1', category: 'heroes', civil: 'https://img.icons8.com/color/96/spiderman-head.png', undercover: 'https://img.icons8.com/color/96/venom-head.png', civilLabel: 'Spider-Man', undercoverLabel: 'Venom' },
-  { id: 'h2', category: 'heroes', civil: 'https://img.icons8.com/color/96/iron-man.png', undercover: 'https://img.icons8.com/color/96/captain-america.png', civilLabel: 'Iron Man', undercoverLabel: 'Captain America' },
-  { id: 'h3', category: 'heroes', civil: 'https://img.icons8.com/color/96/hulk.png', undercover: 'https://img.icons8.com/color/96/thanos.png', civilLabel: 'Hulk', undercoverLabel: 'Thanos' },
-  { id: 'h4', category: 'heroes', civil: 'https://img.icons8.com/color/96/deadpool.png', undercover: 'https://img.icons8.com/color/96/wolverine.png', civilLabel: 'Deadpool', undercoverLabel: 'Wolverine' },
-  { id: 'h5', category: 'heroes', civil: 'https://img.icons8.com/color/96/groot.png', undercover: 'https://img.icons8.com/color/96/hulk.png', civilLabel: 'Groot', undercoverLabel: 'Hulk' },
-  { id: 'h7', category: 'heroes', civil: 'https://img.icons8.com/color/96/black-widow.png', undercover: 'https://img.icons8.com/color/96/hawkeye.png', civilLabel: 'Black Widow', undercoverLabel: 'Hawkeye' },
-  { id: 'h8', category: 'heroes', civil: 'https://img.icons8.com/color/96/storm-marvel.png', undercover: 'https://img.icons8.com/color/96/magneto.png', civilLabel: 'Storm', undercoverLabel: 'Magnéto' },
-  { id: 'h9', category: 'heroes', civil: 'https://img.icons8.com/color/96/batman.png', undercover: 'https://img.icons8.com/color/96/iron-man.png', civilLabel: 'Batman', undercoverLabel: 'Iron Man' },
-  { id: 'h10', category: 'heroes', civil: 'https://img.icons8.com/color/96/superman.png', undercover: 'https://img.icons8.com/color/96/thor.png', civilLabel: 'Superman', undercoverLabel: 'Thor' },
-  { id: 'h11', category: 'heroes', civil: 'https://img.icons8.com/color/96/joker-suicide-squad.png', undercover: 'https://img.icons8.com/color/96/magneto.png', civilLabel: 'Joker', undercoverLabel: 'Magnéto' },
-  { id: 'h12', category: 'heroes', civil: 'https://img.icons8.com/color/96/batman.png', undercover: 'https://img.icons8.com/color/96/catwoman.png', civilLabel: 'Batman', undercoverLabel: 'Catwoman' },
-  { id: 'h13', category: 'heroes', civil: 'https://img.icons8.com/color/96/wonder-woman.png', undercover: 'https://img.icons8.com/color/96/captain-america.png', civilLabel: 'Wonder Woman', undercoverLabel: 'Captain America' },
-  { id: 'h14', category: 'heroes', civil: 'https://img.icons8.com/color/96/catwoman.png', undercover: 'https://img.icons8.com/color/96/black-widow.png', civilLabel: 'Catwoman', undercoverLabel: 'Black Widow' },
-  { id: 'h15', category: 'heroes', civil: 'https://img.icons8.com/color/96/joker-suicide-squad.png', undercover: 'https://img.icons8.com/color/96/venom-head.png', civilLabel: 'Joker', undercoverLabel: 'Venom' },
-  { id: 'h16', category: 'heroes', civil: 'https://img.icons8.com/color/96/spiderman-head.png', undercover: 'https://img.icons8.com/color/96/deadpool.png', civilLabel: 'Spider-Man', undercoverLabel: 'Deadpool' },
-  { id: 'h17', category: 'heroes', civil: 'https://img.icons8.com/color/96/thor.png', undercover: 'https://img.icons8.com/color/96/storm-marvel.png', civilLabel: 'Thor', undercoverLabel: 'Storm' },
-  { id: 'h18', category: 'heroes', civil: 'https://img.icons8.com/color/96/joker-suicide-squad.png', undercover: 'https://icons.veryicon.com/png/Movie%20%26%20TV/Spiderman/Green%20goblin.png', civilLabel: 'Joker', undercoverLabel: 'Bouffon Vert' },
-  { id: 'h19', category: 'heroes', civil: 'https://img.icons8.com/color/96/venom-head.png', undercover: 'https://icons.veryicon.com/png/Movie%20%26%20TV/Spiderman/Green%20goblin.png', civilLabel: 'Venom', undercoverLabel: 'Bouffon Vert' },
+  { id: 'h1', category: 'heroes', civil: `${AVATAR_BASE}spiderman-head.png`, undercover: `${AVATAR_BASE}venom-head.png`, civilLabel: 'Spider-Man', undercoverLabel: 'Venom' },
+  { id: 'h2', category: 'heroes', civil: `${AVATAR_BASE}iron-man.png`, undercover: `${AVATAR_BASE}captain-america.png`, civilLabel: 'Iron Man', undercoverLabel: 'Captain America' },
+  { id: 'h3', category: 'heroes', civil: `${AVATAR_BASE}hulk.png`, undercover: `${AVATAR_BASE}thanos.png`, civilLabel: 'Hulk', undercoverLabel: 'Thanos' },
+  { id: 'h4', category: 'heroes', civil: `${AVATAR_BASE}deadpool.png`, undercover: `${AVATAR_BASE}wolverine.png`, civilLabel: 'Deadpool', undercoverLabel: 'Wolverine' },
+  { id: 'h5', category: 'heroes', civil: `${AVATAR_BASE}groot.png`, undercover: `${AVATAR_BASE}hulk.png`, civilLabel: 'Groot', undercoverLabel: 'Hulk' },
+  { id: 'h7', category: 'heroes', civil: `${AVATAR_BASE}black-widow.png`, undercover: `${AVATAR_BASE}hawkeye.png`, civilLabel: 'Black Widow', undercoverLabel: 'Hawkeye' },
+  { id: 'h8', category: 'heroes', civil: `${AVATAR_BASE}storm-marvel.png`, undercover: `${AVATAR_BASE}magneto.png`, civilLabel: 'Storm', undercoverLabel: 'Magnéto' },
+  { id: 'h9', category: 'heroes', civil: `${AVATAR_BASE}batman.png`, undercover: `${AVATAR_BASE}iron-man.png`, civilLabel: 'Batman', undercoverLabel: 'Iron Man' },
+  { id: 'h10', category: 'heroes', civil: `${AVATAR_BASE}superman.png`, undercover: `${AVATAR_BASE}thor.png`, civilLabel: 'Superman', undercoverLabel: 'Thor' },
+  { id: 'h11', category: 'heroes', civil: `${AVATAR_BASE}joker-suicide-squad.png`, undercover: `${AVATAR_BASE}magneto.png`, civilLabel: 'Joker', undercoverLabel: 'Magnéto' },
+  { id: 'h12', category: 'heroes', civil: `${AVATAR_BASE}batman.png`, undercover: `${AVATAR_BASE}catwoman.png`, civilLabel: 'Batman', undercoverLabel: 'Catwoman' },
+  { id: 'h13', category: 'heroes', civil: `${AVATAR_BASE}wonder-woman.png`, undercover: `${AVATAR_BASE}captain-america.png`, civilLabel: 'Wonder Woman', undercoverLabel: 'Captain America' },
+  { id: 'h14', category: 'heroes', civil: `${AVATAR_BASE}catwoman.png`, undercover: `${AVATAR_BASE}black-widow.png`, civilLabel: 'Catwoman', undercoverLabel: 'Black Widow' },
+  { id: 'h15', category: 'heroes', civil: `${AVATAR_BASE}joker-suicide-squad.png`, undercover: `${AVATAR_BASE}venom-head.png`, civilLabel: 'Joker', undercoverLabel: 'Venom' },
+  { id: 'h16', category: 'heroes', civil: `${AVATAR_BASE}spiderman-head.png`, undercover: `${AVATAR_BASE}deadpool.png`, civilLabel: 'Spider-Man', undercoverLabel: 'Deadpool' },
+  { id: 'h17', category: 'heroes', civil: `${AVATAR_BASE}thor.png`, undercover: `${AVATAR_BASE}storm-marvel.png`, civilLabel: 'Thor', undercoverLabel: 'Storm' },
+  { id: 'h18', category: 'heroes', civil: `${AVATAR_BASE}joker-suicide-squad.png`, undercover: `${AVATAR_BASE}green-goblin.png`, civilLabel: 'Joker', undercoverLabel: 'Bouffon Vert' },
+  { id: 'h19', category: 'heroes', civil: `${AVATAR_BASE}venom-head.png`, undercover: `${AVATAR_BASE}green-goblin.png`, civilLabel: 'Venom', undercoverLabel: 'Bouffon Vert' },
 
   // ── Vêtements ────────────────────────────────────────
   // Ressemblance : même partie du corps ou même usage
