@@ -4,7 +4,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig(({ command }) => {
-  const base = command === 'build' ? '/undercover_kids/' : '/'
+  const isDev = command === 'serve' && !process.argv.includes('preview')
+  const base = isDev ? '/' : '/undercover_kids/'
 
   return {
     base,
