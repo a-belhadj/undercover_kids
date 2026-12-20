@@ -3,7 +3,7 @@
   import Button from '../ui/Button.svelte'
   import Help from '../ui/Help.svelte'
   import MultiChips from '../ui/MultiChips.svelte'
-  import PlayerForm from '../ui/PlayerForm.svelte'
+  import AddPlayer from '../ui/AddPlayer.svelte'
   import PlayerPicker from '../ui/PlayerPicker.svelte'
   import Section from '../ui/Section.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -30,10 +30,7 @@
       <Button small variant="ink" onclick={() => (selected = [...g.playerIds])}>👨‍👩‍👧 {g.name}</Button>
     {/each}
     <PlayerPicker players={settings.roster} bind:selected />
-  </Section>
-
-  <Section title="Nouveau joueur" help="Ajoute un joueur : il est choisi tout de suite pour cette partie.">
-    <PlayerForm onadd={add} />
+    <AddPlayer onadd={add} />
   </Section>
 
   <Section title="Les cartes" help="Ce que les joueurs voient sur leur carte : l'image, le mot, ou les deux.">

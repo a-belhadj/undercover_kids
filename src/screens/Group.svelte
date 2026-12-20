@@ -4,8 +4,7 @@
   import Help from '../ui/Help.svelte'
   import PersonRow from '../ui/PersonRow.svelte'
   import PlayerEditor from '../ui/PlayerEditor.svelte'
-  import PlayerForm from '../ui/PlayerForm.svelte'
-  import Section from '../ui/Section.svelte'
+  import AddPlayer from '../ui/AddPlayer.svelte'
   import type { RosterPlayer } from '../types/game'
   import { resolveGroupMembers } from '../lib/resolveGroupMembers'
   import { addPlayer, removeGroup, removePlayer, settings } from '../state/settings.svelte'
@@ -29,9 +28,7 @@
     <Help>Aucun joueur. Il en faut au moins 3 pour jouer.</Help>
   {/each}
 
-  <Section title="Nouveau joueur" help="Choisis un prénom, un animal ou un héros, puis une couleur.">
-    <PlayerForm onadd={add} />
-  </Section>
+  <AddPlayer onadd={add} />
 
   <Button variant="danger" small onclick={del}>🗑️ Supprimer le groupe</Button>
 </Page>

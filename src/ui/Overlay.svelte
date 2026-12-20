@@ -1,7 +1,26 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte'
+  import { onDestroy, onMount, type Snippet } from 'svelte'
 
-  let { onclose, children }: { onclose: () => void; children: Snippet } = $props()
+  interface Props {
+    onclose: () => void
+    /** Entrée d'historique propre : le retour natif ferme la fenêtre au lieu de quitter l'écran. */
+    native?: boolean
+    children: Snippet
+  }
+  let { onclose, native = false, children }: Props = $props()
+
+  const pop = () => onclose()
+  onMount(() => {
+    if (!native) return
+    history.pushState({ ...history.state, overlay: true }, '')
+    window.addEventListener('popstate', pop)
+  })
+  onDestroy(() => {
+    if (!native) return
+    window.removeEventListener('popstate', pop)
+    // fermée autrement que par le retour natif : on retire notre entrée d'historique
+    if (history.state?.overlay) history.back()
+  })
 </script>
 
 <div class="backdrop" role="presentation" onclick={onclose}>

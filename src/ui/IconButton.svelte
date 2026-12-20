@@ -14,6 +14,6 @@
 <button class={{ round }} aria-label={label} {onclick}>{@render children()}</button>
 
 <style>
-  button { background: none; font-size: 22px; padding: 6px; }
+  button { background: none; font-size: 20px; padding: 4px; }
   .round { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff; font-size: 20px; box-shadow: var(--lift); }
 </style>
