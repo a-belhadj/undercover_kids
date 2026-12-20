@@ -30,6 +30,16 @@ describe('settings', () => {
     expect(settings.groups[0].playerIds).toEqual([b.id])
   })
 
+  it('persiste la sélection de joueurs et la nettoie à la suppression', () => {
+    const a = addPlayer('A', '🐱', '#000')
+    const b = addPlayer('B', '🐶', '#000')
+    settings.selectedPlayerIds = [a.id, b.id]
+    flushSync()
+    expect(loadSettings().selectedPlayerIds).toEqual([a.id, b.id])
+    removePlayer(a.id)
+    expect(settings.selectedPlayerIds).toEqual([b.id])
+  })
+
   it('active et désactive des paires sans doublon', () => {
     setPairsEnabled(['a1', 'a2'], false)
     setPairsEnabled(['a1'], false)

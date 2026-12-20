@@ -3,6 +3,9 @@ import { pickPair, createPlayers, buildSpeakingOrder, checkGameOver } from './ga
 import { emojiPairs } from '../data/emojiPairs';
 import type { EmojiPair, Player } from '../types/game';
 
+const isKnownPair = (pair: EmojiPair) =>
+  emojiPairs.some((p) => p.id === pair.id && ((p.civil === pair.civil && p.undercover === pair.undercover) || (p.civil === pair.undercover && p.undercover === pair.civil)));
+
 describe('pickPair', () => {
   it('returns a valid EmojiPair with id, category, civil, and undercover', () => {
     const pair = pickPair([]);
@@ -16,9 +19,26 @@ describe('pickPair', () => {
     expect(typeof pair.undercover).toBe('string');
   });
 
-  it('returns a pair that exists in the emojiPairs dataset', () => {
+  it('returns a pair that exists in the emojiPairs dataset (possibly swapped)', () => {
     const pair = pickPair([]);
-    expect(emojiPairs).toContainEqual(pair);
+    expect(isKnownPair(pair)).toBe(true);
+  });
+
+  it('swaps the civil and undercover sides about half of the time', () => {
+    const [first] = emojiPairs.filter((p) => p.category === 'animals');
+    const only = emojiPairs.filter((p) => p.category === 'animals').filter((p) => p.id !== first.id).map((p) => p.id);
+    let swapped = 0;
+    for (let i = 0; i < 200; i++) {
+      const pair = pickPair(['animals'], only);
+      expect(pair.id).toBe(first.id);
+      if (pair.civil === first.undercover) {
+        swapped++;
+        expect(pair.civilLabel).toBe(first.undercoverLabel);
+        expect(pair.undercover).toBe(first.civil);
+      }
+    }
+    expect(swapped).toBeGreaterThan(50);
+    expect(swapped).toBeLessThan(150);
   });
 
   it('when categories is empty, can return any category', () => {
@@ -33,7 +53,7 @@ describe('pickPair', () => {
   it('falls back to all pairs when the selected category has no pair', () => {
     const pair = pickPair(['unknown'], []);
     expect(pair).toBeDefined();
-    expect(emojiPairs).toContainEqual(pair);
+    expect(isKnownPair(pair)).toBe(true);
   });
 
   it('when a single category is given, always returns that category', () => {

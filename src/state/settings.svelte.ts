@@ -13,6 +13,7 @@ export interface AntiCheat {
 export interface Settings {
   roster: RosterPlayer[]
   groups: PlayerGroup[]
+  selectedPlayerIds: string[]
   disabledPairIds: string[]
   selectedCategories: string[]
   randomSplit: boolean
@@ -27,6 +28,7 @@ export interface Settings {
 const DEFAULTS: Settings = {
   roster: [],
   groups: [],
+  selectedPlayerIds: [],
   disabledPairIds: [],
   selectedCategories: [],
   randomSplit: false,
@@ -65,6 +67,7 @@ export function updatePlayer(id: string, name: string, avatarEmoji: string, avat
 
 export function removePlayer(id: string): void {
   settings.roster = settings.roster.filter((p) => p.id !== id)
+  settings.selectedPlayerIds = settings.selectedPlayerIds.filter((pid) => pid !== id)
   for (const g of settings.groups) g.playerIds = g.playerIds.filter((pid) => pid !== id)
 }
 

@@ -17,7 +17,7 @@
   <p>{message}</p>
   <span class="icon">{icon}</span>
   <Button variant={danger ? 'danger' : 'primary'} onclick={onconfirm}>{confirmLabel}</Button>
-  <Button variant="ink" small onclick={oncancel}>Annuler</Button>
+  <Button variant="ink" small onclick={oncancel}>↩️ Annuler</Button>
 </Overlay>
 
 <style>

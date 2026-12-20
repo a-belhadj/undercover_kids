@@ -60,7 +60,7 @@
     {#each byCategory as c (c.id)}
       <div class="pane">
         <Help>Décoche les paires que tu ne veux pas dans le jeu : elles ne seront jamais tirées.</Help>
-        <Toggle label="Toute la catégorie" checked={c.allOn} onchange={() => setPairsEnabled(c.pairs.map((p) => p.id), !c.allOn)} />
+        <Toggle label="✅ Toute la catégorie" checked={c.allOn} onchange={() => setPairsEnabled(c.pairs.map((p) => p.id), !c.allOn)} />
         {#each c.pairs as p (p.id)}
           <PairRow pair={p} enabled={!disabled.has(p.id)} ontoggle={() => setPairsEnabled([p.id], disabled.has(p.id))} />
         {/each}

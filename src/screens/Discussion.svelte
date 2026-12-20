@@ -79,15 +79,17 @@
 
 {#if peek && peekPlayer}
   <Overlay onclose={() => (peek = null)}>
-    <Avatar emoji={peekPlayer.avatarEmoji} color={peekPlayer.avatarColor} size={96} />
-    <h2>{peekPlayer.name}</h2>
+    <Avatar emoji={peekPlayer.avatarEmoji} color={peekPlayer.avatarColor} size={peek.revealed ? 72 : 96} />
+    <h2 class={{ small: peek.revealed }}>{peekPlayer.name}</h2>
     {#if peek.revealed}
-      <SecretCard player={peekPlayer} mode={settings.pairDisplayMode} easy={settings.easyMode} onconfirm={() => (peek = null)} />
+      <div class="peek">
+        <SecretCard player={peekPlayer} mode={settings.pairDisplayMode} easy={settings.easyMode} onconfirm={() => (peek = null)} />
+      </div>
     {:else}
       <p>Retourne le téléphone vers toi</p>
       <span class="big">👀</span>
       <Button onclick={doPeek} disabled={alarm.on}>{alarm.on ? '🚨 Attention !' : '👁️ Voir ma carte'}</Button>
-      <Button variant="ink" small onclick={() => (peek = null)}>Annuler</Button>
+      <Button variant="ink" small onclick={() => (peek = null)}>↩️ Annuler</Button>
     {/if}
   </Overlay>
 {/if}
@@ -102,12 +104,12 @@
           {game.players[i].name}
         </button>
       {/each}
-      <Button variant="ink" small onclick={() => (vote = null)}>Annuler</Button>
+      <Button variant="ink" small onclick={() => (vote = null)}>↩️ Annuler</Button>
     {:else}
       <p>Éliminer {game.players[vote.index].name} ?</p>
       <Avatar emoji={game.players[vote.index].avatarEmoji} color={game.players[vote.index].avatarColor} size={96} />
-      <Button variant="danger" onclick={doEliminate}>Éliminer</Button>
-      <Button variant="ink" small onclick={() => (vote = { index: null })}>Retour</Button>
+      <Button variant="danger" onclick={doEliminate}>🚪 Éliminer</Button>
+      <Button variant="ink" small onclick={() => (vote = { index: null })}>↩️ Retour</Button>
     {/if}
   </Overlay>
 {/if}
@@ -116,6 +118,9 @@
 
 <style>
   h2 { font-size: 30px; font-weight: 900; }
+  h2.small { font-size: 26px; }
+  /* hauteur explicite : la carte est en flex et s'écraserait sinon à sa hauteur minimale */
+  .peek { width: 100%; height: min(420px, 55dvh); display: flex; flex-direction: column; gap: 14px; }
   .big { font-size: 72px; }
   .pick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px; border-radius: 20px; background: #fff; font-size: 20px; font-weight: 800; box-shadow: var(--lift); }
 </style>

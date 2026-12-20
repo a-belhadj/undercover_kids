@@ -24,7 +24,16 @@ export function pickPair(
   }
   // Selected category may be empty (unknown category): use everything
   if (pool.length === 0) pool = allPairs;
-  return pool[Math.floor(Math.random() * pool.length)];
+  const pair = pool[Math.floor(Math.random() * pool.length)];
+  // Un côté sur deux : sinon l'image « intrus » d'une paire serait toujours la même et se mémoriserait.
+  if (Math.random() < 0.5) return pair;
+  return {
+    ...pair,
+    civil: pair.undercover,
+    undercover: pair.civil,
+    civilLabel: pair.undercoverLabel,
+    undercoverLabel: pair.civilLabel,
+  };
 }
 
 /** Create the initial player list with roles & emojis assigned */

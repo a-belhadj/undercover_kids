@@ -35,7 +35,7 @@
   Partager
 </Button>
 <TextField bind:value={code} label="Code de configuration" placeholder="Coller un code" />
-<Button small onclick={apply} disabled={!code.trim()}>Importer</Button>
+<Button small onclick={apply} disabled={!code.trim()}>📥 Importer</Button>
 {#if message}<p role="status">{message}</p>{/if}
 
 <style>

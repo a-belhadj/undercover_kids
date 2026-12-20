@@ -47,7 +47,7 @@
     </span>
   {:else}
     <Help>Appuie sur OK quand tu as le téléphone. Les autres ne regardent pas !</Help>
-    <Button onclick={() => (ready = true)}>OK</Button>
+    <Button onclick={() => (ready = true)}>👍 OK</Button>
   {/if}
 </GameLayout>
 

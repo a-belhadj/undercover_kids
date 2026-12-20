@@ -25,7 +25,7 @@ export default defineConfig(({ command }) => {
           theme_color: '#6C4CF1',
           background_color: '#FFF6E5',
           display: 'standalone',
-          orientation: 'portrait',
+          orientation: 'any',
           scope: base,
           start_url: base,
           icons: [

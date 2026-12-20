@@ -18,7 +18,7 @@
 </section>
 
 {#if confirming}
-  <ConfirmOverlay danger icon="🏠" message="Quitter la partie en cours ?" confirmLabel="Quitter" onconfirm={goHome} oncancel={() => (confirming = false)} />
+  <ConfirmOverlay danger icon="🏠" message="Quitter la partie en cours ?" confirmLabel="🏠 Quitter" onconfirm={goHome} oncancel={() => (confirming = false)} />
 {/if}
 
 <style>

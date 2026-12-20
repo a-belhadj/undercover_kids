@@ -19,9 +19,8 @@
 
   const MIN_PLAYERS = 3
 
-  let selected = $state<string[]>([])
-  const add = (name: string, emoji: string, color: string) => selected.push(addPlayer(name, emoji, color).id)
-  const people = $derived(settings.roster.filter((p) => selected.includes(p.id)))
+  const add = (name: string, emoji: string, color: string) => settings.selectedPlayerIds.push(addPlayer(name, emoji, color).id)
+  const people = $derived(settings.roster.filter((p) => settings.selectedPlayerIds.includes(p.id)))
   const seats = $derived(Math.max(people.length, MIN_PLAYERS))
   const max = $derived(maxIntrus(seats))
   const digits = $derived(Array.from({ length: max + 1 }, (_, i) => i))
@@ -40,9 +39,9 @@
 <Page title="Nouvelle partie">
   <Section title="Qui joue ?" help="Touche les joueurs, ou un groupe entier. Il faut au moins {MIN_PLAYERS} joueurs.">
     {#each settings.groups as g (g.id)}
-      <Button small variant="ink" onclick={() => (selected = [...g.playerIds])}>👨‍👩‍👧 {g.name}</Button>
+      <Button small variant="ink" onclick={() => (settings.selectedPlayerIds = [...g.playerIds])}>👨‍👩‍👧 {g.name}</Button>
     {/each}
-    <PlayerPicker players={settings.roster} bind:selected />
+    <PlayerPicker players={settings.roster} bind:selected={settings.selectedPlayerIds} />
     <AddPlayer onadd={add} />
   </Section>
 
@@ -59,7 +58,7 @@
     <Help>🥷 Undercover : une carte presque pareille, sans le savoir.</Help>
     <Help><Glyph value={MR_WHITE_ICON} size={14} /> Mr White : aucune carte, il devine en écoutant.</Help>
     {#if settings.randomSplit || settings.mrWhiteCount > 0}
-      <Toggle label="Mr White ne commence jamais" help="Sinon il serait vite repéré." bind:checked={settings.mrWhiteCannotStart} />
+      <Toggle label="🙅 Mr White ne commence jamais" help="Sinon il serait vite repéré." bind:checked={settings.mrWhiteCannotStart} />
     {/if}
   </Section>
 
