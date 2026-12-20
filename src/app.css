@@ -7,6 +7,8 @@
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body, #app { height: 100%; }
+/* Encoches et barres d'état des téléphones : le contenu reste dans la zone sûre et défile si besoin. */
+#app { box-sizing: border-box; height: 100dvh; overflow-y: auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 body { background: var(--bg); color: var(--ink); overscroll-behavior: none; user-select: none; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 input { font: inherit; color: inherit; }
