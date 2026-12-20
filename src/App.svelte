@@ -9,19 +9,15 @@
   import Group from './screens/Group.svelte'
   import Groups from './screens/Groups.svelte'
   import Pairs from './screens/Pairs.svelte'
-  import Duo from './screens/Duo.svelte'
-  import DuoDiscussion from './screens/DuoDiscussion.svelte'
-  import DuoResult from './screens/DuoResult.svelte'
   import Rules from './screens/Rules.svelte'
 </script>
 
 {#if game.phase === 'reveal'}<Reveal />
-{:else if game.phase === 'discussion'}{#if game.duo}<DuoDiscussion />{:else}<Discussion />{/if}
-{:else if game.phase === 'result'}{#if game.duo}<DuoResult />{:else}<Result />{/if}
+{:else if game.phase === 'discussion'}<Discussion />
+{:else if game.phase === 'result'}<Result />
 {:else if nav.screen === 'setup'}<Setup />
 {:else if nav.screen === 'groups'}<Groups />
 {:else if nav.screen === 'group'}<Group />
 {:else if nav.screen === 'pairs'}<Pairs />
-{:else if nav.screen === 'duo'}<Duo />
 {:else if nav.screen === 'rules'}<Rules />
 {:else}<Home />{/if}

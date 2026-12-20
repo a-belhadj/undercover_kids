@@ -1,4 +1,4 @@
-import type { DuoVote, PairDisplayMode, PlayerGroup, RosterPlayer } from '../types/game'
+import type { PairDisplayMode, PlayerGroup, RosterPlayer } from '../types/game'
 import { generateId } from '../lib/generateId'
 import { load, save } from '../lib/persist'
 import { clampIntrusCounts, maxIntrus } from '../logic/roles'
@@ -23,8 +23,6 @@ export interface Settings {
   mrWhiteCount: number
   pairDisplayMode: PairDisplayMode
   antiCheat: AntiCheat
-  duoPlayerIds: string[]
-  duoVote: DuoVote
 }
 
 const DEFAULTS: Settings = {
@@ -40,8 +38,6 @@ const DEFAULTS: Settings = {
   mrWhiteCount: 0,
   pairDisplayMode: 'both',
   antiCheat: { allowPeek: true, peekAlarm: true, allowShowAll: true, showAllAlarm: true },
-  duoPlayerIds: [],
-  duoVote: 'common',
 }
 
 export function loadSettings(): Settings {
