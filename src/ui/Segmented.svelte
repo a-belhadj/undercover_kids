@@ -1,0 +1,24 @@
+<script lang="ts">
+  interface Props {
+    options: { value: string; label: string }[]
+    value: string
+    label: string
+    /** Défile horizontalement au lieu de se partager la largeur (nombreuses options). */
+    scroll?: boolean
+  }
+  let { options, value = $bindable(), label, scroll = false }: Props = $props()
+</script>
+
+<div class={['seg', { scroll }]} role="radiogroup" aria-label={label}>
+  {#each options as o (o.value)}
+    <button role="radio" aria-checked={o.value === value} class={{ on: o.value === value }} onclick={() => (value = o.value)}>{o.label}</button>
+  {/each}
+</div>
+
+<style>
+  .seg { display: flex; gap: 8px; flex: none; }
+  button { flex: 1; padding: 12px 6px; border-radius: 16px; background: #fff; font-weight: 800; box-shadow: var(--lift); }
+  .on { background: var(--ink); color: #fff; }
+  .scroll { overflow-x: auto; padding-bottom: 6px; }
+  .scroll button { flex: none; padding: 8px 14px; border-radius: 99px; white-space: nowrap; }
+</style>

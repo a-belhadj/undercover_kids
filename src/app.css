@@ -1,6 +1,8 @@
 :root {
   --bg: #fff6e5; --ink: #2b2350; --violet: #6c4cf1; --coral: #ff6b6b;
   --mint: #2ec4b6; --sun: #ffc83d; --card: #fff; --muted: #8c84ad;
+  --violet-deep: #4a30c4; --ink-deep: #130f2b; --coral-deep: #c94a4a; --mint-soft: #e6faf8; --track: #d6d0e6;
+  --edge: #e4dcc8; --lift: 0 3px 0 var(--edge); --radius: 20px;
   font-family: ui-rounded, 'Nunito', 'Baloo 2', system-ui, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
@@ -8,3 +10,4 @@ html, body, #app { height: 100%; }
 body { background: var(--bg); color: var(--ink); overscroll-behavior: none; user-select: none; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 input { font: inherit; color: inherit; }
+form { display: contents; }
