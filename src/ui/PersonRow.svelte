@@ -4,13 +4,14 @@
   import IconButton from './IconButton.svelte'
   import type { RosterPlayer } from '../types/game'
 
-  let { person, onremove }: { person: RosterPlayer; onremove: () => void } = $props()
+  let { person, onedit, onremove }: { person: RosterPlayer; onedit: () => void; onremove?: () => void } = $props()
 </script>
 
 <Card>
   <Avatar emoji={person.avatarEmoji} color={person.avatarColor} />
   <span class="name">{person.name}</span>
-  <IconButton label="Supprimer {person.name}" onclick={onremove}>🗑️</IconButton>
+  <IconButton label="Modifier {person.name}" onclick={onedit}>✏️</IconButton>
+  {#if onremove}<IconButton label="Supprimer {person.name}" onclick={onremove}>🗑️</IconButton>{/if}
 </Card>
 
 <style>

@@ -63,6 +63,11 @@ export function addPlayer(name: string, avatarEmoji: string, avatarColor: string
   return player
 }
 
+export function updatePlayer(id: string, name: string, avatarEmoji: string, avatarColor: string): void {
+  const p = settings.roster.find((x) => x.id === id)
+  if (p) Object.assign(p, { name: name.trim(), avatarEmoji, avatarColor })
+}
+
 export function removePlayer(id: string): void {
   settings.roster = settings.roster.filter((p) => p.id !== id)
   for (const g of settings.groups) g.playerIds = g.playerIds.filter((pid) => pid !== id)

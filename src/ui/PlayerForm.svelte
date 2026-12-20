@@ -7,15 +7,27 @@
   import { AVATAR_COLORS, AVATAR_EMOJIS } from '../types/game'
 
   const MAX_NAME = 15
-  let { onadd }: { onadd: (name: string, emoji: string, color: string) => void } = $props()
+  interface Props {
+    onadd: (name: string, emoji: string, color: string) => void
+    /** Joueur à modifier : le formulaire est prérempli et ne se réinitialise pas. */
+    initial?: { name: string; emoji: string; color: string }
+    submitLabel?: string
+  }
+  let { onadd, initial, submitLabel = '＋ Ajouter' }: Props = $props()
 
-  let name = $state('')
-  let emoji = $state(AVATAR_EMOJIS[0])
-  let color = $state<string>(AVATAR_COLORS[0])
+  // Valeurs de départ uniquement : le formulaire garde ensuite son propre état.
+  // svelte-ignore state_referenced_locally
+  let name = $state(initial?.name ?? '')
+  // svelte-ignore state_referenced_locally
+  let emoji = $state(initial?.emoji ?? AVATAR_EMOJIS[0])
+  // svelte-ignore state_referenced_locally
+  let color = $state<string>(initial?.color ?? AVATAR_COLORS[0])
 
   const add = () => {
     if (!name.trim()) return
+    const editing = !!initial // lu avant onadd : le parent peut fermer l'éditeur
     onadd(name, emoji, color)
+    if (editing) return
     name = ''
     // avatar et couleur suivants : évite des joueurs identiques
     emoji = next(AVATAR_EMOJIS, emoji)
@@ -34,7 +46,7 @@
   <ChoiceGrid items={AVATAR_COLORS} bind:value={color} label="Couleur">
     {#snippet item(c)}<span class="swatch" style="background:{c}"></span>{/snippet}
   </ChoiceGrid>
-  <Button onclick={add} disabled={!name.trim()}>＋ Ajouter</Button>
+  <Button onclick={add} disabled={!name.trim()}>{submitLabel}</Button>
 </form>
 
 <style>
