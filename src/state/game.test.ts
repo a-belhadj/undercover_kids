@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { emojiPairs } from '../data/emojiPairs'
 import {
-  disableCurrentPairAndReplay, eliminate, game, goHome, jumpToPlayer, markRevealed, replay, startGame,
+  disableCurrentPairAndReplay, eliminate, game, goHome, guessDuo, jumpToPlayer, markRevealed, replay, startDuo, startGame,
 } from './game.svelte'
 import { loadSettings, settings } from './settings.svelte'
 
@@ -100,5 +100,32 @@ describe('élimination', () => {
     const civil = game.players.findIndex((p) => p.role === 'civil')
     eliminate(civil)
     expect(game.winner).toBeNull()
+  })
+})
+
+describe('mode à deux', () => {
+  const duo = people.slice(0, 2)
+
+  it('distribue deux cartes, identiques une fois sur deux', () => {
+    const seen = new Set<boolean>()
+    for (let i = 0; i < 100; i++) {
+      startDuo(duo)
+      expect(game.players).toHaveLength(2)
+      expect(game.duo!.together).toBe(game.players[0].emoji === game.players[1].emoji)
+      seen.add(game.duo!.together)
+    }
+    expect(seen.size).toBe(2)
+  })
+
+  it('attend les deux réponses, et replay garde le mode', () => {
+    startDuo(duo)
+    game.phase = 'discussion'
+    guessDuo(0, true)
+    expect(game.phase).toBe('discussion')
+    guessDuo(1, false)
+    expect(game.phase).toBe('result')
+    replay()
+    expect(game.duo).not.toBeNull()
+    expect(game.players).toHaveLength(2)
   })
 })

@@ -1,6 +1,6 @@
 import { game } from './game.svelte'
 
-export type Screen = 'home' | 'setup' | 'groups' | 'group' | 'pairs' | 'rules'
+export type Screen = 'home' | 'setup' | 'groups' | 'group' | 'pairs' | 'rules' | 'duo'
 
 export const nav = $state<{ screen: Screen; groupId?: string }>({ screen: 'home' })
 

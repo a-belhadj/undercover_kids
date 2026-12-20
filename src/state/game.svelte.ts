@@ -12,6 +12,15 @@ interface Game {
   winner: Winner | null
   cheatLog: CheatLog
   revealedPlayers: number[]
+  /** Mode « À deux » ; `null` pour une partie normale. */
+  duo: Duo | null
+}
+
+export interface Duo {
+  /** Les deux joueurs ont-ils la même carte ? */
+  together: boolean
+  /** Réponses données (« ensemble » = true), dans l'ordre des joueurs. */
+  guesses: (boolean | null)[]
 }
 
 const fresh = (): Game => ({
@@ -23,13 +32,14 @@ const fresh = (): Game => ({
   winner: null,
   cheatLog: { peekCounts: {}, showAllCount: 0 },
   revealedPlayers: [],
+  duo: null,
 })
 
 export const game = $state<Game>(fresh())
 
 /** Nouvelle manche : nouvelle paire, rôles et ordre de parole pour les joueurs donnés. */
-function deal(people: Pick<RosterPlayer, 'name' | 'avatarEmoji' | 'avatarColor'>[]): void {
-  const { finalUC, finalMW } = computeFinalCounts(settings)
+function deal(people: Pick<RosterPlayer, 'name' | 'avatarEmoji' | 'avatarColor'>[], isDuo = game.duo !== null): void {
+  const { finalUC, finalMW } = isDuo ? { finalUC: 0, finalMW: 0 } : computeFinalCounts(settings)
   const pair = pickPair(settings.selectedCategories, settings.disabledPairIds)
   const players = createPlayers(
     people.map((p) => p.name),
@@ -39,11 +49,18 @@ function deal(people: Pick<RosterPlayer, 'name' | 'avatarEmoji' | 'avatarColor'>
     finalUC,
     finalMW,
   )
+  // À deux : une fois sur deux, un des joueurs reçoit l'autre côté de la paire.
+  const together = Math.random() < 0.5
+  if (isDuo && !together) {
+    const odd = players[Math.floor(Math.random() * 2)]
+    Object.assign(odd, { role: 'undercover', emoji: pair.undercover, emojiLabel: pair.undercoverLabel })
+  }
   Object.assign(game, fresh(), {
     phase: 'reveal',
     players,
     currentPair: pair,
     speakingOrder: buildSpeakingOrder(players, settings.mrWhiteCannotStart),
+    duo: isDuo ? { together, guesses: [null, null] } : null,
   })
 }
 
@@ -53,6 +70,18 @@ export function goHome(): void {
 
 export function startGame(people: RosterPlayer[]): void {
   deal(people)
+}
+
+export function startDuo(people: RosterPlayer[]): void {
+  deal(people, true)
+}
+
+/** Enregistre la réponse secrète d'un joueur ; la manche finit quand les deux ont répondu. */
+export function guessDuo(index: number, together: boolean): void {
+  const duo = game.duo
+  if (!duo) return
+  duo.guesses[index] = together
+  if (duo.guesses.every((g) => g !== null)) game.phase = 'result'
 }
 
 export function replay(): void {

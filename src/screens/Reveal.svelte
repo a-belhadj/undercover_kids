@@ -39,7 +39,7 @@
   </div>
   {#if ready}
     {#key game.currentPlayerIndex}
-      <SecretCard {player} mode={settings.pairDisplayMode} easy={settings.easyMode} onconfirm={confirm} onseen={() => (seen = true)} />
+      <SecretCard {player} mode={settings.pairDisplayMode} easy={settings.easyMode && !game.duo} onconfirm={confirm} onseen={() => (seen = true)} />
     {/key}
     <!-- toujours présent (juste invisible) : sinon il décale la zone « J'ai vu » sous le doigt -->
     <span class={["swap", { hidden: !seen || player.role === "mrwhite" }]}>

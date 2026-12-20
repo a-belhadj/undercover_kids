@@ -23,6 +23,7 @@ export interface Settings {
   mrWhiteCount: number
   pairDisplayMode: PairDisplayMode
   antiCheat: AntiCheat
+  duoPlayerIds: string[]
 }
 
 const DEFAULTS: Settings = {
@@ -38,6 +39,7 @@ const DEFAULTS: Settings = {
   mrWhiteCount: 0,
   pairDisplayMode: 'both',
   antiCheat: { allowPeek: true, peekAlarm: true, allowShowAll: true, showAllAlarm: true },
+  duoPlayerIds: [],
 }
 
 export function loadSettings(): Settings {
