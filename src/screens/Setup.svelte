@@ -3,13 +3,14 @@
   import Button from '../ui/Button.svelte'
   import Help from '../ui/Help.svelte'
   import MultiChips from '../ui/MultiChips.svelte'
+  import PlayerForm from '../ui/PlayerForm.svelte'
   import PlayerPicker from '../ui/PlayerPicker.svelte'
   import Section from '../ui/Section.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import { CATEGORIES } from '../data/emojiPairs'
   import { startGame } from '../state/game.svelte'
   import { go } from '../state/nav.svelte'
-  import { settings, toggleCategory } from '../state/settings.svelte'
+  import { addPlayer, settings, toggleCategory } from '../state/settings.svelte'
 
   const MIN_PLAYERS = 3
   const modes = [
@@ -19,19 +20,20 @@
   ]
 
   let selected = $state<string[]>([])
+  const add = (name: string, emoji: string, color: string) => selected.push(addPlayer(name, emoji, color).id)
   const people = $derived(settings.roster.filter((p) => selected.includes(p.id)))
 </script>
 
 <Page title="Nouvelle partie">
   <Section title="Qui joue ?" help="Touche les joueurs, ou un groupe entier. Il faut au moins {MIN_PLAYERS} joueurs.">
-    {#if settings.roster.length === 0}
-      <Button small variant="ink" onclick={() => go('groups')}>＋ Ajouter des joueurs</Button>
-    {:else}
-      {#each settings.groups as g (g.id)}
-        <Button small variant="ink" onclick={() => (selected = [...g.playerIds])}>👨‍👩‍👧 {g.name}</Button>
-      {/each}
-      <PlayerPicker players={settings.roster} bind:selected />
-    {/if}
+    {#each settings.groups as g (g.id)}
+      <Button small variant="ink" onclick={() => (selected = [...g.playerIds])}>👨‍👩‍👧 {g.name}</Button>
+    {/each}
+    <PlayerPicker players={settings.roster} bind:selected />
+  </Section>
+
+  <Section title="Nouveau joueur" help="Ajoute un joueur : il est choisi tout de suite pour cette partie.">
+    <PlayerForm onadd={add} />
   </Section>
 
   <Section title="Les cartes" help="Ce que les joueurs voient sur leur carte : l'image, le mot, ou les deux.">
