@@ -6,3 +6,5 @@
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body, #app { height: 100%; }
 body { background: var(--bg); color: var(--ink); overscroll-behavior: none; user-select: none; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+input { font: inherit; color: inherit; }
