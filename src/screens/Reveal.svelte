@@ -41,9 +41,10 @@
     {#key game.currentPlayerIndex}
       <SecretCard {player} mode={settings.pairDisplayMode} easy={settings.easyMode} onconfirm={confirm} onseen={() => (seen = true)} />
     {/key}
-    {#if seen && player.role !== 'mrwhite'}
+    <!-- toujours présent (juste invisible) : sinon il décale la zone « J'ai vu » sous le doigt -->
+    <span class={["swap", { hidden: !seen || player.role === "mrwhite" }]}>
       <IconButton label="Changer la paire" onclick={() => (changing = true)}>🚫 Changer la paire</IconButton>
-    {/if}
+    </span>
   {:else}
     <Help>Appuie sur OK quand tu as le téléphone. Les autres ne regardent pas !</Help>
     <Button onclick={() => (ready = true)}>OK</Button>
@@ -55,6 +56,8 @@
 {/if}
 
 <style>
+  .swap { display: flex; justify-content: center; }
+  .hidden { visibility: hidden; }
   .who { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   h2 { font-size: 26px; font-weight: 900; }
 </style>

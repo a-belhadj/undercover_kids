@@ -1,7 +1,9 @@
 <script lang="ts">
+  import Help from '../ui/Help.svelte'
+  import IconButton from '../ui/IconButton.svelte'
+  import Overlay from '../ui/Overlay.svelte'
   import Page from '../ui/Page.svelte'
   import PairRow from '../ui/PairRow.svelte'
-  import Section from '../ui/Section.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import ShareCode from '../ui/ShareCode.svelte'
   import Toggle from '../ui/Toggle.svelte'
@@ -12,8 +14,27 @@
   let category = $state<string>(CATEGORIES[0].id)
 
   const disabled = $derived(new Set(settings.disabledPairIds))
-  const pairs = $derived(emojiPairs.filter((p) => p.category === category))
-  const allOn = $derived(pairs.every((p) => !disabled.has(p.id)))
+  const byCategory = $derived(
+    CATEGORIES.map((c) => {
+      const pairs = emojiPairs.filter((p) => p.category === c.id)
+      const on = pairs.filter((p) => !disabled.has(p.id)).length
+      return { ...c, pairs, on, allOn: on === pairs.length }
+    }),
+  )
+
+  let sharing = $state(false)
+  let track = $state<HTMLElement>()
+  const trackIndex = () => Math.round(track!.scrollLeft / track!.clientWidth)
+
+  // Swipe → pastille ; le clic sur une pastille → saut du rail (sans effet pendant un swipe : l'index est déjà bon).
+  const onscroll = () => {
+    const c = CATEGORIES[trackIndex()]
+    if (c) category = c.id
+  }
+  $effect(() => {
+    const i = CATEGORIES.findIndex((c) => c.id === category)
+    if (track && trackIndex() !== i) track.scrollTo({ left: i * track.clientWidth })
+  })
 
   const importCode = (code: string) => {
     const result = decodePairConfig(code)
@@ -23,15 +44,33 @@
 </script>
 
 <Page title="Paires">
-  {#snippet extra()}{emojiPairs.length - disabled.size}/{emojiPairs.length}{/snippet}
+  {#snippet extra()}{emojiPairs.length - disabled.size}/{emojiPairs.length}
+    <IconButton label="Partager" onclick={() => (sharing = true)}>🔗</IconButton>
+  {/snippet}
 
-  <Segmented scroll label="Catégorie" bind:value={category} options={CATEGORIES.map((c) => ({ value: c.id, label: `${c.icon} ${c.label}` }))} />
-  <Toggle label="Toute la catégorie" help="Décoche les paires que tu ne veux pas dans le jeu : elles ne seront jamais tirées." checked={allOn} onchange={() => setPairsEnabled(pairs.map((p) => p.id), !allOn)} />
-  {#each pairs as p (p.id)}
-    <PairRow pair={p} enabled={!disabled.has(p.id)} ontoggle={() => setPairsEnabled([p.id], disabled.has(p.id))} />
-  {/each}
-
-  <Section title="Partager" help="Envoie ton code pour retrouver les mêmes paires sur un autre téléphone : colle-le là-bas puis « Importer ».">
-    <ShareCode exportCode={() => encodePairConfig(disabled)} {importCode} />
-  </Section>
+  <Segmented scroll label="Catégorie" bind:value={category} options={byCategory.map((c) => ({ value: c.id, label: `${c.icon} ${c.label} ${c.on}/${c.pairs.length}` }))} />
+  <Help>Décoche les paires que tu ne veux pas dans le jeu : elles ne seront jamais tirées.</Help>
+  <div class="track" bind:this={track} {onscroll}>
+    {#each byCategory as c (c.id)}
+      <div class="pane">
+        <Toggle label="Toute la catégorie" checked={c.allOn} onchange={() => setPairsEnabled(c.pairs.map((p) => p.id), !c.allOn)} />
+        {#each c.pairs as p (p.id)}
+          <PairRow pair={p} enabled={!disabled.has(p.id)} ontoggle={() => setPairsEnabled([p.id], disabled.has(p.id))} />
+        {/each}
+      </div>
+    {/each}
+  </div>
 </Page>
+
+{#if sharing}
+  <Overlay native onclose={() => (sharing = false)}>
+    <h2>Partager</h2>
+    <Help>Envoie ton code pour retrouver les mêmes paires sur un autre téléphone : colle-le là-bas puis « Importer ».</Help>
+    <ShareCode exportCode={() => encodePairConfig(disabled)} {importCode} />
+  </Overlay>
+{/if}
+
+<style>
+  .track { flex: 1; min-height: 0; margin-inline: -20px; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .pane { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+</style>

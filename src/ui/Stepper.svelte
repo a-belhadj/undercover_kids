@@ -6,14 +6,15 @@
     label: string
     help?: string
     min?: number
+    max?: number
   }
-  let { value = $bindable(), label, help, min = 0 }: Props = $props()
+  let { value = $bindable(), label, help, min = 0, max = Infinity }: Props = $props()
 </script>
 
 <OptionRow {label} {help}>
   <button onclick={() => (value = Math.max(min, value - 1))} aria-label="Moins de {label}">−</button>
   <b>{value}</b>
-  <button onclick={() => (value += 1)} aria-label="Plus de {label}">＋</button>
+  <button onclick={() => (value = Math.min(max, value + 1))} aria-label="Plus de {label}">＋</button>
 </OptionRow>
 
 <style>

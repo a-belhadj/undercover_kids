@@ -7,9 +7,15 @@
     scroll?: boolean
   }
   let { options, value = $bindable(), label, scroll = false }: Props = $props()
+  let root = $state<HTMLElement>()
+
+  // La pastille active reste centrée (utile quand un swipe change la valeur).
+  $effect(() => {
+    if (scroll && value) root?.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  })
 </script>
 
-<div class={['seg', { scroll }]} role="radiogroup" aria-label={label}>
+<div bind:this={root} class={['seg', { scroll }]} role="radiogroup" aria-label={label}>
   {#each options as o (o.value)}
     <button role="radio" aria-checked={o.value === value} class={{ on: o.value === value }} onclick={() => (value = o.value)}>{o.label}</button>
   {/each}

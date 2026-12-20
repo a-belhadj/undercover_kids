@@ -50,6 +50,6 @@
 </form>
 
 <style>
-  .top { display: flex; align-items: center; gap: 12px; }
+  .top { width: 100%; display: flex; align-items: center; gap: 12px; }
   .swatch { width: 30px; height: 30px; border-radius: 50%; }
 </style>

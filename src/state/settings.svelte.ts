@@ -1,6 +1,7 @@
 import type { PairDisplayMode, PlayerGroup, RosterPlayer } from '../types/game'
 import { generateId } from '../lib/generateId'
 import { load, save } from '../lib/persist'
+import { clampIntrusCounts } from '../logic/roles'
 
 export interface AntiCheat {
   allowPeek: boolean
@@ -96,4 +97,35 @@ export function setPairsEnabled(ids: string[], enabled: boolean): void {
 export function toggleCategory(id: string): void {
   const cats = settings.selectedCategories
   settings.selectedCategories = cats.includes(id) ? cats.filter((c) => c !== id) : [...cats, id]
+}
+
+// ── Intrus ───────────────────────────────────────────────────
+
+export type IntrusMode = 'undercover' | 'mrwhite' | 'random' | 'custom'
+
+export function intrusMode(): IntrusMode {
+  if (!settings.mrWhiteEnabled) return 'undercover'
+  if (!settings.undercoverEnabled) return 'mrwhite'
+  return settings.randomSplit ? 'random' : 'custom'
+}
+
+export function setIntrusMode(mode: IntrusMode): void {
+  settings.undercoverEnabled = mode !== 'mrwhite'
+  settings.mrWhiteEnabled = mode !== 'undercover'
+  settings.randomSplit = mode === 'random'
+  fitIntrus(settings.intrusCount * 2 + 1)
+}
+
+/** Nombre maximal d'intrus pour `playerCount` joueurs : les civils restent majoritaires. */
+export const maxIntrus = (playerCount: number): number => Math.max(1, Math.floor((playerCount - 1) / 2))
+
+/** Ramène le nombre d'intrus et leur répartition à des valeurs valides pour `playerCount` joueurs. */
+export function fitIntrus(playerCount: number): void {
+  Object.assign(settings, clampIntrusCounts(playerCount, settings))
+}
+
+/** Répartition manuelle : `undercover` Undercover, le reste de Mr White. */
+export function setUndercoverCount(undercover: number): void {
+  settings.undercoverCount = Math.max(0, Math.min(undercover, settings.intrusCount))
+  settings.mrWhiteCount = settings.intrusCount - settings.undercoverCount
 }

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { flushSync } from 'svelte'
 import {
-  addGroup, addPlayer, loadSettings, removePlayer, setPairsEnabled, settings, toggleCategory,
+  addGroup, addPlayer, fitIntrus, intrusMode, loadSettings, removePlayer, setPairsEnabled, setIntrusMode, setUndercoverCount, settings, toggleCategory,
 } from './settings.svelte'
 
 beforeEach(() => {
@@ -48,5 +48,31 @@ describe('settings', () => {
   it('ignore un contenu stocké corrompu', () => {
     localStorage.setItem('uk2-settings', '[1,2]')
     expect(loadSettings().roster).toEqual([])
+  })
+})
+
+describe('intrus', () => {
+  it('traduit le mode en réglages et inversement', () => {
+    for (const mode of ['undercover', 'mrwhite', 'random', 'custom'] as const) {
+      setIntrusMode(mode)
+      expect(intrusMode()).toBe(mode)
+    }
+  })
+
+  it('limite les intrus pour garder une majorité de civils', () => {
+    settings.intrusCount = 5
+    fitIntrus(5)
+    expect(settings.intrusCount).toBe(2)
+    fitIntrus(3)
+    expect(settings.intrusCount).toBe(1)
+  })
+
+  it('la répartition manuelle donne le reste à Mr White', () => {
+    settings.intrusCount = 3
+    setIntrusMode('custom')
+    setUndercoverCount(2)
+    expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([2, 1])
+    setUndercoverCount(9)
+    expect([settings.undercoverCount, settings.mrWhiteCount]).toEqual([3, 0])
   })
 })
