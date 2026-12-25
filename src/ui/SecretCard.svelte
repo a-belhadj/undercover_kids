@@ -4,7 +4,7 @@
   import type { PairDisplayMode, Player } from '../types/game'
 
   interface Props {
-    player: Player
+    player: Pick<Player, 'emoji' | 'emojiLabel' | 'role'>
     mode: PairDisplayMode
     /** Mode facile : affiche aussi le rôle. */
     easy: boolean

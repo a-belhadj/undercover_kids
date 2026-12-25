@@ -1,10 +1,11 @@
 <script lang="ts">
   import Avatar from '../ui/Avatar.svelte'
   import Button from '../ui/Button.svelte'
+  import ChangePair from '../ui/ChangePair.svelte'
   import GameLayout from '../ui/GameLayout.svelte'
   import Help from '../ui/Help.svelte'
   import PlayerRow from '../ui/PlayerRow.svelte'
-  import { game, guessDuo } from '../state/game.svelte'
+  import { game, guessDuo, party } from '../state/game.svelte'
 
   // C'est au premier joueur qui n'a pas encore répondu.
   const turn = $derived(Math.max(0, game.duo?.guesses.findIndex((g) => g === null) ?? 0))
@@ -17,7 +18,7 @@
   }
 </script>
 
-<GameLayout title="Ensemble ou pas ?">
+<GameLayout title={party.linked.length ? `Manche ${party.round}` : 'Ensemble ou pas ?'}>
   {#if !ready}
     <Help>Décrivez votre carte chacun votre tour, sans la montrer. Avez-vous la même carte ?</Help>
     {#each game.players as p, i (p.id)}
@@ -36,6 +37,7 @@
   {:else}
     <Help>Quand vous avez fini de discuter, chacun répond à son tour.</Help>
     <Button onclick={() => (ready = true)}>🗳️ {player.name} répond</Button>
+    {#if party.linked.length}<ChangePair />{/if}
   {/if}
 </GameLayout>
 

@@ -642,7 +642,14 @@ Systeme de partage compact pour la configuration des paires activees/desactivees
 
 ## 15. Contraintes et limites
 
-- **Pas de mode multijoueur reseau** : un seul appareil, passage de main en main
+- **Pas de mode multijoueur reseau** : les appareils ne communiquent pas. La partie se joue sur un telephone ; un joueur peut voir ses cartes sur le sien (voir ci-dessous)
+
+### Chacun son telephone
+
+- A la revelation, « Sur son telephone » cree le lien du joueur (QR code ou partage). Le lien `#j=...` contient son prenom et ses cartes pour 20 manches (`src/lib/cardLink.ts`), rien sur les autres
+- Des la creation du lien, sa carte n'est plus montree sur le telephone principal avant la fin de la manche, et le lien ne peut pas etre reaffiche
+- Le joueur choisit la manche (avant, arriere, ou grille) ; apres la 20e, l'hote recree des liens
+- Les manches sont tirees au lancement : une paire ecartee en cours de partie peut revenir s'il reste moins de 20 paires actives
 - **Pas de comptes utilisateurs** : jeu anonyme et instantane
 - **Pas d'analytics** : respect total de la vie privee
 - **Pas de vote in-app** : le vote se fait a l'oral entre joueurs

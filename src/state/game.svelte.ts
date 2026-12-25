@@ -2,6 +2,8 @@ import type { CheatLog, EmojiPair, GamePhase, Player, RosterPlayer, Winner } fro
 import { buildSpeakingOrder, checkGameOver, createPlayers, pickPair } from '../logic/gameEngine'
 import { computeFinalCounts } from '../logic/roles'
 import { setPairsEnabled, settings } from './settings.svelte'
+import { emojiPairs } from '../data/emojiPairs'
+import { encodeCards, ROUNDS } from '../lib/cardLink'
 
 interface Game {
   phase: GamePhase
@@ -37,10 +39,31 @@ const fresh = (): Game => ({
 
 export const game = $state<Game>(fresh())
 
-/** Nouvelle manche : nouvelle paire, rôles et ordre de parole pour les joueurs donnés. */
-function deal(people: Pick<RosterPlayer, 'name' | 'avatarEmoji' | 'avatarColor'>[], isDuo = game.duo !== null): void {
+interface Deal {
+  pair: EmojiPair
+  players: Player[]
+  /** « À deux » : les deux joueurs ont la même carte ; `null` pour une partie normale. */
+  together: boolean | null
+}
+
+/**
+ * La soirée, conservée d'une manche à l'autre : les manches sont tirées d'avance pour que le lien
+ * envoyé à un joueur contienne déjà ses cartes. `linked` : places des joueurs qui jouent sur leur téléphone.
+ */
+export const party = $state<{ round: number; linked: number[] }>({ round: 0, linked: [] })
+let deals: Deal[] = []
+let used: string[] = []
+
+type Person = Pick<RosterPlayer, 'name' | 'avatarEmoji' | 'avatarColor'>
+
+function draw(people: Person[], isDuo: boolean): Deal {
   const { finalUC, finalMW } = isDuo ? { finalUC: 0, finalMW: 0 } : computeFinalCounts(settings)
-  const pair = pickPair(settings.selectedCategories, settings.disabledPairIds)
+  const { selectedCategories: cats, disabledPairIds: disabled } = settings
+  // Toutes les paires jouables sont passées : on recommence à piocher dedans.
+  const left = emojiPairs.some((p) => (!cats.length || cats.includes(p.category)) && !disabled.includes(p.id) && !used.includes(p.id))
+  if (!left) used = []
+  const pair = pickPair(cats, [...disabled, ...used])
+  used.push(pair.id)
   const players = createPlayers(
     people.map((p) => p.name),
     people.map((p) => p.avatarEmoji),
@@ -55,25 +78,80 @@ function deal(people: Pick<RosterPlayer, 'name' | 'avatarEmoji' | 'avatarColor'>
     const odd = players[Math.floor(Math.random() * 2)]
     Object.assign(odd, { role: 'undercover', emoji: pair.undercover, emojiLabel: pair.undercoverLabel })
   }
+  return { pair, players, together: isDuo ? together : null }
+}
+
+const drawRounds = (people: Person[], isDuo: boolean): Deal[] => Array.from({ length: ROUNDS }, () => draw(people, isDuo))
+
+/** Premier joueur, à partir de `from`, qui n'a pas encore vu sa carte ; -1 s'ils l'ont tous vue. */
+function nextUnseen(from: number): number {
+  const n = game.players.length
+  for (let k = 0; k < n; k++) {
+    const i = (from + k) % n
+    if (!game.revealedPlayers.includes(i)) return i
+  }
+  return -1
+}
+
+/** Met en jeu la manche `party.round`. Les joueurs connectés ont déjà leur carte sur leur téléphone. */
+function play(first = 0): void {
+  const { pair, players, together } = deals[party.round - 1]
   Object.assign(game, fresh(), {
     phase: 'reveal',
-    players,
+    players: players.map((p) => ({ ...p })),
     currentPair: pair,
     speakingOrder: buildSpeakingOrder(players, settings.mrWhiteCannotStart),
-    duo: isDuo ? { together, guesses: [null, null] } : null,
+    duo: together === null ? null : { together, guesses: [null, null] },
+    revealedPlayers: [...party.linked],
   })
+  const next = nextUnseen(first)
+  if (next < 0) game.phase = 'discussion'
+  else game.currentPlayerIndex = next
+}
+
+/** Nouvelle soirée : tire les manches d'avance et oublie les téléphones connectés. */
+function start(people: Person[], isDuo: boolean): void {
+  used = []
+  deals = drawRounds(people, isDuo)
+  Object.assign(party, { round: 1, linked: [] })
+  play()
+}
+
+/** Manche suivante ; une fois le lot épuisé, il en faut un nouveau, donc de nouveaux liens. */
+function nextRound(first = 0): void {
+  if (party.round >= deals.length) {
+    deals = drawRounds(game.players, game.duo !== null)
+    Object.assign(party, { round: 0, linked: [] })
+  }
+  party.round++
+  play(first)
 }
 
 export function goHome(): void {
   Object.assign(game, fresh())
+  Object.assign(party, { round: 0, linked: [] })
+  deals = []
 }
 
 export function startGame(people: RosterPlayer[]): void {
-  deal(people)
+  start(people, false)
 }
 
 export function startDuo(people: RosterPlayer[]): void {
-  deal(people, true)
+  start(people, true)
+}
+
+/** Connecte le téléphone d'un joueur : sa carte ne sera plus montrée ici. Renvoie son lien. */
+export function linkPlayer(index: number): string {
+  if (!party.linked.includes(index)) party.linked.push(index)
+  const code = encodeCards({
+    name: game.players[index].name,
+    round: party.round,
+    mode: settings.pairDisplayMode,
+    easy: settings.easyMode && !game.duo,
+    cards: deals.map((d) => d.players[index]),
+  })
+  return `${location.origin}${location.pathname}#j=${code}`
 }
 
 /** Enregistre la réponse secrète d'un joueur ; la manche finit quand les deux ont répondu. */
@@ -85,15 +163,13 @@ export function guessDuo(index: number, together: boolean): void {
 }
 
 export function replay(): void {
-  deal(game.players)
+  nextRound()
 }
 
-/** Écarte la paire jouée (trop dure, ou vue) puis relance ; `firstPlayerIndex` passe en premier. */
+/** Écarte la paire jouée (trop dure, ou vue) puis relance ; `firstPlayerIndex` reprend la main. */
 export function disableCurrentPairAndReplay(firstPlayerIndex = 0): void {
   if (game.currentPair) setPairsEnabled([game.currentPair.id], false)
-  const n = game.players.length
-  const start = firstPlayerIndex > 0 && firstPlayerIndex < n ? firstPlayerIndex : 0
-  deal([...game.players.slice(start), ...game.players.slice(0, start)])
+  nextRound(firstPlayerIndex)
 }
 
 // ── Révélation ───────────────────────────────────────────────
@@ -106,11 +182,12 @@ export function jumpToPlayer(index: number): void {
 export function markRevealed(index: number): void {
   if (game.revealedPlayers.includes(index)) return
   game.revealedPlayers.push(index)
-  if (game.revealedPlayers.length >= game.players.length) {
+  const next = nextUnseen(index)
+  if (next < 0) {
     game.phase = 'discussion'
     game.currentPlayerIndex = 0
   } else {
-    game.currentPlayerIndex = game.players.findIndex((_, i) => !game.revealedPlayers.includes(i))
+    game.currentPlayerIndex = next
   }
 }
 

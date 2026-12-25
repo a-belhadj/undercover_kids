@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { emojiPairs } from '../data/emojiPairs'
 import {
-  disableCurrentPairAndReplay, eliminate, game, goHome, guessDuo, jumpToPlayer, markRevealed, replay, startDuo, startGame,
+  disableCurrentPairAndReplay, eliminate, game, goHome, guessDuo, jumpToPlayer, linkPlayer, markRevealed, party, replay, startDuo, startGame,
 } from './game.svelte'
+import { decodeCards } from '../lib/cardLink'
 import { loadSettings, settings } from './settings.svelte'
 
 const people = ['A', 'B', 'C', 'D', 'E'].map((name, i) => ({
@@ -57,13 +58,15 @@ describe('replay', () => {
     expect(game.phase).toBe('reveal')
   })
 
-  it('disableCurrentPairAndReplay écarte la paire et fait passer le joueur choisi en premier', () => {
+  it('disableCurrentPairAndReplay écarte la paire et redonne la main au joueur choisi, sans changer les places', () => {
     startGame(people)
     const old = game.currentPair!.id
     disableCurrentPairAndReplay(2)
     expect(settings.disabledPairIds).toContain(old)
     expect(game.currentPair!.id).not.toBe(old)
-    expect(game.players.map((p) => p.name)).toEqual(['C', 'D', 'E', 'A', 'B'])
+    expect(game.players.map((p) => p.name)).toEqual(['A', 'B', 'C', 'D', 'E'])
+    expect(game.currentPlayerIndex).toBe(2)
+    expect(party.round).toBe(2)
   })
 })
 
@@ -127,5 +130,62 @@ describe('mode à deux', () => {
     replay()
     expect(game.duo).not.toBeNull()
     expect(game.players).toHaveLength(2)
+  })
+})
+
+describe('téléphones des joueurs', () => {
+  const link = (i: number) => decodeCards(linkPlayer(i).split('#j=')[1])!
+  const card = (i: number) => ({ emoji: game.players[i].emoji, emojiLabel: game.players[i].emojiLabel })
+
+  it('le lien donne les cartes que le joueur aura à chaque manche', () => {
+    startGame(people)
+    const set = link(1)
+    expect(set.name).toBe('B')
+    expect(set.round).toBe(1)
+    expect(set.cards).toHaveLength(20)
+    for (let round = 0; round < 20; round++) {
+      expect(set.cards[round]).toMatchObject(card(1))
+      replay()
+    }
+  })
+
+  it('un joueur connecté compte comme ayant vu sa carte aux manches suivantes', () => {
+    startGame(people)
+    link(0)
+    expect(party.linked).toEqual([0])
+    expect(game.revealedPlayers).toEqual([])
+    markRevealed(0)
+    replay()
+    expect(game.revealedPlayers).toEqual([0])
+    expect(game.currentPlayerIndex).toBe(1)
+    disableCurrentPairAndReplay(0)
+    expect(game.currentPlayerIndex).toBe(1)
+  })
+
+  it('tous connectés : discussion directe', () => {
+    startGame(people)
+    people.forEach((_, i) => link(i))
+    replay()
+    expect(game.phase).toBe('discussion')
+  })
+
+  it('après 20 manches, nouveau lot et nouveaux liens, sans répéter de paire', () => {
+    startGame(people)
+    link(0)
+    const ids = [game.currentPair!.id]
+    for (let i = 0; i < 20; i++) {
+      replay()
+      ids.push(game.currentPair!.id)
+    }
+    expect(new Set(ids).size).toBe(21)
+    expect(party.round).toBe(1)
+    expect(party.linked).toEqual([])
+  })
+
+  it('goHome oublie les connexions', () => {
+    startGame(people)
+    link(0)
+    goHome()
+    expect(party.linked).toEqual([])
   })
 })

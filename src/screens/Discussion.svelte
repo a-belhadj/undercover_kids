@@ -3,6 +3,7 @@
   import Avatar from '../ui/Avatar.svelte'
   import Button from '../ui/Button.svelte'
   import CardFace from '../ui/CardFace.svelte'
+  import ChangePair from '../ui/ChangePair.svelte'
   import ConfirmOverlay from '../ui/ConfirmOverlay.svelte'
   import GameLayout from '../ui/GameLayout.svelte'
   import Help from '../ui/Help.svelte'
@@ -12,7 +13,7 @@
   import RoleTag from '../ui/RoleTag.svelte'
   import SecretCard from '../ui/SecretCard.svelte'
   import { alarm, ring } from '../state/alarm.svelte'
-  import { eliminate, game, logPeek, logShowAll } from '../state/game.svelte'
+  import { eliminate, game, logPeek, logShowAll, party } from '../state/game.svelte'
   import { settings } from '../state/settings.svelte'
 
   const { antiCheat } = settings
@@ -49,11 +50,15 @@
   }
 </script>
 
-<GameLayout title="Discussion">
+<GameLayout title={party.linked.length ? `Discussion · Manche ${party.round}` : 'Discussion'}>
   <Help>Décrivez votre image chacun votre tour, puis votez pour trouver l'intrus. Le vote se fait à l'oral.</Help>
   {#each game.speakingOrder.map((i) => ({ idx: i, p: game.players[i] })) as { idx, p }, order (idx)}
     <PlayerRow player={p} order={order + 1} out={p.eliminated}>
-      {#if showAll}
+      {#if party.linked.includes(idx)}
+        <!-- carte sur son téléphone : jamais montrée ici avant la fin de la manche -->
+        <span role="img" aria-label="Carte sur son téléphone">📱</span>
+        {#if p.eliminated}<RoleTag role={p.role} />{/if}
+      {:else if showAll}
         <CardFace emoji={p.emoji} label={p.emojiLabel} mode={settings.pairDisplayMode} size={32} />
         <RoleTag role={p.role} />
       {:else if p.eliminated}
@@ -61,7 +66,7 @@
       {:else if game.cheatLog.peekCounts[idx]}
         <span>👁️ {game.cheatLog.peekCounts[idx]}</span>
       {/if}
-      {#if antiCheat.allowPeek && !showAll && !p.eliminated}
+      {#if antiCheat.allowPeek && !showAll && !p.eliminated && !party.linked.includes(idx)}
         <IconButton label="Voir la carte de {p.name}" onclick={() => (peek = { index: idx, revealed: false })}>👁️</IconButton>
       {/if}
     </PlayerRow>
@@ -71,6 +76,7 @@
     <Button variant="ink" small onclick={() => (showAll ? (showAll = false) : (confirmShowAll = true))}>{showAll ? '🙈 Cacher les cartes' : '👀 Voir les cartes'}</Button>
   {/if}
   <Button onclick={() => (vote = { index: null })}>🗳️ Éliminer un joueur</Button>
+  {#if party.linked.length}<ChangePair />{/if}
 </GameLayout>
 
 {#if confirmShowAll}
